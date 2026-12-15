@@ -2,344 +2,403 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123c32">
-<title>CompraZo | Lo que buscás, alguien lo tiene</title>
-<style>
-:root {
-  --verde:#123c32;
-  --verde2:#1c5948;
-  --lima:#c8f169;
-  --coral:#ff795f;
-  --fondo:#f5f6f0;
-  --texto:#202a25;
-  --gris:#77817b;
-  --blanco:#fff;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,Helvetica,sans-serif;background:var(--fondo);color:var(--texto)}
-button,input,select{font:inherit}
-button{cursor:pointer}
-header{background:var(--verde);color:white}
-.topbar{max-width:1200px;margin:auto;padding:19px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo{font-size:30px;font-weight:900;letter-spacing:-1.5px}
-.logo span{color:var(--lima)}
-.slogan{font-size:12px;color:#d5e4dc;margin-top:3px}
-.header-actions{display:flex;gap:10px;align-items:center}
-.btn{border:0;border-radius:12px;padding:12px 17px;font-weight:700}
-.btn-lima{background:var(--lima);color:var(--verde)}
-.btn-outline{background:transparent;color:white;border:1px solid #ffffff66}
-.btn:hover{filter:brightness(.95);transform:translateY(-1px)}
-.hero{max-width:1200px;margin:auto;padding:35px 22px 43px;display:grid;grid-template-columns:1.2fr .8fr;gap:25px;align-items:center}
-.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.03;letter-spacing:-2px;margin-bottom:15px}
-.hero h1 span{color:var(--lima)}
-.hero p{color:#d5e4dc;font-size:16px;line-height:1.5;max-width:480px}
-.hero-art{height:210px;border-radius:25px;background:linear-gradient(135deg,#d4f38b,#91c85e);display:flex;align-items:center;justify-content:center;font-size:100px;box-shadow:inset 0 0 0 1px #ffffff55}
-.search-wrap{max-width:1200px;margin:-22px auto 0;padding:0 22px;position:relative}
-.searchbox{background:white;padding:10px;border-radius:16px;box-shadow:0 10px 35px #183b2a18;display:flex;gap:10px}
-.searchbox input{flex:1;min-width:0;border:0;outline:0;padding:12px;font-size:16px}
-.searchbox button{background:var(--coral);color:white;border:0;border-radius:11px;padding:0 25px;font-weight:800}
-main{max-width:1200px;margin:35px auto;padding:0 22px}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}
-.section-head h2{font-size:25px;letter-spacing:-.6px}
-.muted{color:var(--gris);font-size:13px}
-.categories{display:flex;gap:10px;overflow-x:auto;padding:3px 0 18px}
-.cat{white-space:nowrap;border:1px solid #e0e6df;background:white;color:var(--texto);border-radius:30px;padding:10px 16px;font-weight:700}
-.cat.active,.cat:hover{background:var(--verde);color:white;border-color:var(--verde)}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 20px}
-.toolbar select{border:1px solid #dce3dc;border-radius:10px;padding:10px;background:white;color:var(--texto)}
-.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.product{background:white;border-radius:17px;overflow:hidden;border:1px solid #e9ede7;transition:.2s;position:relative}
-.product:hover{transform:translateY(-4px);box-shadow:0 12px 30px #173b2912}
-.product img{width:100%;height:185px;object-fit:cover;background:#e8eee7;display:block}
-.product-info{padding:14px}
-.tag{display:inline-block;background:#edf6df;color:#42652b;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800;margin-bottom:9px}
-.product h3{font-size:16px;margin-bottom:8px;line-height:1.3}
-.price{font-size:21px;font-weight:900;color:var(--verde);margin-bottom:8px}
-.location{font-size:12px;color:var(--gris)}
-.contact{display:block;text-align:center;text-decoration:none;background:var(--verde);color:white;padding:10px;border-radius:10px;margin-top:13px;font-weight:700;font-size:13px}
-.contact:hover{background:var(--verde2)}
-.empty{grid-column:1/-1;text-align:center;background:white;padding:45px 20px;border-radius:16px;color:var(--gris)}
-.banner{margin:42px 0;background:var(--verde2);color:white;border-radius:22px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:20px}
-.banner h2{font-size:25px;margin-bottom:7px}
-.banner p{color:#d5e4dc;line-height:1.5}
-footer{background:#102d26;color:#d5e4dc;padding:30px 22px;margin-top:55px}
-.footer-inner{max-width:1200px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-footer strong{color:white;font-size:20px}
-.modal{display:none;position:fixed;inset:0;background:#071c16bb;z-index:10;align-items:center;justify-content:center;padding:18px}
-.modal.open{display:flex}
-.modal-box{background:white;border-radius:20px;padding:25px;width:min(100%,520px);max-height:90vh;overflow:auto}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.close{border:0;background:#edf0eb;border-radius:50%;width:35px;height:35px;font-size:20px}
-.form-group{margin-bottom:14px}
-.form-group label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
-.form-group input,.form-group select{width:100%;border:1px solid #dce3dc;border-radius:10px;padding:12px;outline-color:var(--verde2)}
-.form-note{font-size:12px;color:var(--gris);line-height:1.5;margin:12px 0}
-.full{width:100%}
-@media(max-width:900px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){
- .topbar{padding:15px;flex-wrap:wrap}
- .logo{font-size:26px}
- .header-actions{width:100%}
- .header-actions button{flex:1}
- .hero{grid-template-columns:1fr;padding:28px 18px 38px}
- .hero-art{height:130px;font-size:65px}
- main{padding:0 15px}
- .search-wrap{padding:0 15px}
- .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
- .product img{height:135px}
- .product-info{padding:11px}
- .product h3{font-size:14px}
- .price{font-size:18px}
- .banner{padding:22px;display:block}
- .banner button{margin-top:15px}
-}
-@media(max-width:370px){.products{grid-template-columns:1fr}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#103d32">
+  <meta name="description" content="CompraZo: encontrá productos, descubrí ofertas y publicá lo que querés vender.">
+  <title>CompraZo | Lo que buscás. Alguien lo tiene.</title>
+
+  <style>
+    :root {
+      --verde: #103d32;
+      --verde2: #17634c;
+      --lima: #d6f36a;
+      --coral: #ff765f;
+      --fondo: #f5f7f2;
+      --texto: #202c27;
+      --blanco: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+
+    header {
+      background: var(--verde);
+      color: white;
+      padding: 17px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .logo span { color: var(--lima); }
+
+    nav { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .publicar {
+      background: var(--lima);
+      color: var(--verde);
+      padding: 11px 17px;
+      border-radius: 25px;
+    }
+
+    .hero {
+      background: linear-gradient(115deg, #103d32, #247d5c);
+      color: white;
+      padding: 65px 7%;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 30px;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero h1 {
+      font-size: clamp(35px, 5vw, 58px);
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span { color: var(--lima); }
+
+    .hero p {
+      font-size: 17px;
+      line-height: 1.6;
+      max-width: 540px;
+      color: #e1eee8;
+      margin-bottom: 25px;
+    }
+
+    .hero-art {
+      font-size: 125px;
+      text-align: center;
+      filter: drop-shadow(0 15px 15px #0004);
+    }
+
+    .buscador {
+      background: white;
+      padding: 7px;
+      border-radius: 40px;
+      display: flex;
+      max-width: 600px;
+      box-shadow: 0 8px 25px #0002;
+    }
+
+    .buscador input {
+      border: none;
+      outline: none;
+      flex: 1;
+      min-width: 0;
+      padding: 14px 18px;
+      font-size: 15px;
+    }
+
+    .buscador button {
+      border: none;
+      background: var(--coral);
+      color: white;
+      padding: 13px 23px;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    main { padding: 42px 6%; }
+
+    .titulo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      gap: 15px;
+    }
+
+    .titulo h2 { font-size: 25px; }
+
+    .categorias {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+
+    .categoria {
+      background: white;
+      padding: 23px 10px;
+      text-align: center;
+      border-radius: 17px;
+      text-decoration: none;
+      color: var(--texto);
+      box-shadow: 0 3px 15px #183b2510;
+      transition: .2s;
+      border: 1px solid #e9eee7;
+    }
+
+    .categoria:hover, .producto:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px #183b2520;
+    }
+
+    .categoria .emoji { font-size: 32px; display: block; margin-bottom: 10px; }
+    .categoria strong { font-size: 13px; }
+
+    .productos {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 19px;
+    }
+
+    .producto {
+      background: white;
+      border-radius: 17px;
+      overflow: hidden;
+      border: 1px solid #e9eee7;
+      transition: .2s;
+    }
+
+    .producto img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+      background: #e8eee8;
+    }
+
+    .producto-info { padding: 16px; }
+
+    .etiqueta {
+      display: inline-block;
+      background: #edf7d9;
+      color: #41601e;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .producto h3 { font-size: 16px; margin-bottom: 8px; }
+
+    .precio {
+      font-size: 21px;
+      color: var(--verde2);
+      font-weight: 900;
+      margin: 10px 0;
+    }
+
+    .ubicacion { color: #77827b; font-size: 12px; }
+
+    .anuncio {
+      background: var(--lima);
+      border-radius: 20px;
+      padding: 30px;
+      margin: 48px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .anuncio h2 { font-size: 25px; margin-bottom: 8px; }
+    .anuncio p { line-height: 1.5; }
+
+    .anuncio a {
+      background: var(--verde);
+      color: white;
+      padding: 14px 20px;
+      border-radius: 30px;
+      text-decoration: none;
+      white-space: nowrap;
+      font-weight: bold;
+    }
+
+    footer {
+      background: var(--verde);
+      color: white;
+      padding: 35px 6%;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    footer strong { color: var(--lima); }
+
+    @media(max-width: 900px) {
+      .categorias { grid-template-columns: repeat(3, 1fr); }
+      .productos { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media(max-width: 600px) {
+      header { justify-content: center; text-align: center; }
+      nav { justify-content: center; }
+      .hero { grid-template-columns: 1fr; text-align: center; padding: 45px 6%; }
+      .hero p { margin-left: auto; margin-right: auto; }
+      .hero-art { font-size: 75px; }
+      .buscador { margin: auto; }
+      .buscador button { padding: 12px 15px; }
+      main { padding: 32px 4%; }
+      .categorias { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .productos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .producto img { height: 135px; }
+      .producto-info { padding: 11px; }
+      .producto h3 { font-size: 14px; }
+      .precio { font-size: 17px; }
+      .anuncio { flex-direction: column; text-align: center; }
+    }
+  </style>
 </head>
+
 <body>
 
 <header>
-  <div class="topbar">
-    <div>
-      <div class="logo">Compra<span>Zo</span></div>
-      <div class="slogan">Lo que buscás. Alguien lo tiene.</div>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-outline" onclick="mostrarPublicacion()">Publicar gratis</button>
-      <button class="btn btn-lima" onclick="document.getElementById('productos').scrollIntoView({behavior:'smooth'})">Explorar</button>
-    </div>
-  </div>
-
-  <div class="hero">
-    <div>
-      <h1>Encontrá eso que <span>estás buscando.</span></h1>
-      <p>Comprá, vendé y descubrí oportunidades cerca tuyo. Un lugar para darle una nueva oportunidad a cada producto.</p>
-    </div>
-    <div class="hero-art">🛍️</div>
-  </div>
+  <div class="logo">Compra<span>Zo</span></div>
+  <nav>
+    <a href="#categorias">Categorías</a>
+    <a href="#productos">Productos</a>
+    <a href="#publicar">Vender</a>
+    <a class="publicar" href="#publicar">+ Publicar gratis</a>
+  </nav>
 </header>
 
-<div class="search-wrap">
-  <div class="searchbox">
-    <input id="busqueda" type="search" placeholder="¿Qué estás buscando?" oninput="dibujarProductos()">
-    <button onclick="dibujarProductos()">Buscar</button>
+<section class="hero">
+  <div>
+    <h1>Lo que buscás.<br><span>Alguien lo tiene.</span></h1>
+    <p>Descubrí oportunidades, encontrá productos y conectá con vendedores. Comprar y vender puede ser más fácil.</p>
+
+    <form class="buscador" id="formBuscar">
+      <input id="buscar" type="search" placeholder="¿Qué estás buscando?" aria-label="Buscar productos">
+      <button type="submit">Buscar</button>
+    </form>
   </div>
-</div>
+  <div class="hero-art">🛍️</div>
+</section>
 
 <main>
-  <section>
-    <div class="section-head">
-      <h2>Explorá por categoría</h2>
+
+  <section id="categorias">
+    <div class="titulo">
+      <h2>Explorá categorías</h2>
     </div>
-    <div class="categories" id="categorias">
-      <button class="cat active" onclick="filtrar('Todos',this)">✨ Todo</button>
-      <button class="cat" onclick="filtrar('Tecnología',this)">💻 Tecnología</button>
-      <button class="cat" onclick="filtrar('Hogar',this)">🏠 Hogar</button>
-      <button class="cat" onclick="filtrar('Vehículos',this)">🚗 Vehículos</button>
-      <button class="cat" onclick="filtrar('Herramientas',this)">🔧 Herramientas</button>
-      <button class="cat" onclick="filtrar('Deportes',this)">⚽ Deportes</button>
-      <button class="cat" onclick="filtrar('Otros',this)">📦 Otros</button>
+
+    <div class="categorias">
+      <a class="categoria" href="#productos"><span class="emoji">📱</span><strong>Tecnología</strong></a>
+      <a class="categoria" href="#productos"><span class="emoji">🚗</span><strong>Vehículos</strong></a>
+      <a class="categoria" href="#productos"><span class="emoji">🏠</span><strong>Hogar</strong></a>
+      <a class="categoria" href="#productos"><span class="emoji">👕</span><strong>Indumentaria</strong></a>
+      <a class="categoria" href="#productos"><span class="emoji">🔧</span><strong>Herramientas</strong></a>
+      <a class="categoria" href="#productos"><span class="emoji">🎮</span><strong>Entretenimiento</strong></a>
     </div>
   </section>
 
   <section id="productos">
-    <div class="section-head">
-      <div>
-        <h2>Oportunidades para descubrir</h2>
-        <p class="muted">Productos publicados en CompraZo</p>
-      </div>
+    <div class="titulo">
+      <h2>Productos destacados</h2>
     </div>
-    <div class="toolbar">
-      <span class="muted" id="contador"></span>
-      <select id="orden" onchange="dibujarProductos()">
-        <option value="reciente">Más recientes</option>
-        <option value="menor">Menor precio</option>
-        <option value="mayor">Mayor precio</option>
-      </select>
+
+    <div class="productos" id="listaProductos">
+
+      <article class="producto">
+        <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600" alt="Teléfono celular">
+        <div class="producto-info">
+          <span class="etiqueta">Tecnología</span>
+          <h3>Smartphone</h3>
+          <p class="precio">Consultar precio</p>
+          <p class="ubicacion">📍 Argentina</p>
+        </div>
+      </article>
+
+      <article class="producto">
+        <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600" alt="Computadora portátil">
+        <div class="producto-info">
+          <span class="etiqueta">Informática</span>
+          <h3>Notebook</h3>
+          <p class="precio">Consultar precio</p>
+          <p class="ubicacion">📍 Argentina</p>
+        </div>
+      </article>
+
+      <article class="producto">
+        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600" alt="Auriculares">
+        <div class="producto-info">
+          <span class="etiqueta">Audio</span>
+          <h3>Auriculares</h3>
+          <p class="precio">Consultar precio</p>
+          <p class="ubicacion">📍 Argentina</p>
+        </div>
+      </article>
+
+      <article class="producto">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600" alt="Zapatillas deportivas">
+        <div class="producto-info">
+          <span class="etiqueta">Indumentaria</span>
+          <h3>Zapatillas</h3>
+          <p class="precio">Consultar precio</p>
+          <p class="ubicacion">📍 Argentina</p>
+        </div>
+      </article>
+
     </div>
-    <div class="products" id="listaProductos"></div>
   </section>
 
-  <section class="banner">
+  <section class="anuncio" id="publicar">
     <div>
       <h2>¿Tenés algo para vender?</h2>
-      <p>Publicá tu producto y encontrá a alguien que lo esté buscando.</p>
+      <p>Publicá tus productos y conectá con personas interesadas.</p>
     </div>
-    <button class="btn btn-lima" onclick="mostrarPublicacion()">+ Publicar gratis</button>
+    <a href="mailto:contacto@comprazo.com?subject=Quiero%20publicar%20en%20CompraZo">Quiero vender</a>
   </section>
+
 </main>
 
 <footer>
-  <div class="footer-inner">
-    <div>
-      <strong>CompraZo</strong>
-      <p class="muted">Lo que buscás. Alguien lo tiene.</p>
-    </div>
-    <div class="muted">Un proyecto independiente. Hecho para conectar personas.</div>
-  </div>
+  <div class="logo">Compra<span>Zo</span></div>
+  <p>Lo que buscás. Alguien lo tiene.</p>
+  <p>Un espacio para comprar, vender y descubrir.</p>
+  <small>© 2026 CompraZo. Proyecto en desarrollo.</small>
 </footer>
 
-<div class="modal" id="modal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2>Publicá tu producto</h2>
-      <button class="close" onclick="cerrarModal()">×</button>
-    </div>
-    <form id="formPublicacion">
-      <div class="form-group">
-        <label>Nombre del producto</label>
-        <input id="nombre" required maxlength="65" placeholder="Ej.: Bicicleta rodado 29">
-      </div>
-      <div class="form-group">
-        <label>Precio en pesos</label>
-        <input id="precio" type="number" min="1" required placeholder="Ej.: 150000">
-      </div>
-      <div class="form-group">
-        <label>Categoría</label>
-        <select id="categoria" required>
-          <option value="">Elegir categoría</option>
-          <option>Tecnología</option>
-          <option>Hogar</option>
-          <option>Vehículos</option>
-          <option>Herramientas</option>
-          <option>Deportes</option>
-          <option>Otros</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Tu localidad</label>
-        <input id="localidad" required placeholder="Ej.: Santa Fe">
-      </div>
-      <div class="form-group">
-        <label>Tu WhatsApp (con código de país)</label>
-        <input id="whatsapp" required placeholder="Ej.: 5493421234567">
-      </div>
-      <div class="form-group">
-        <label>Enlace de una foto (opcional)</label>
-        <input id="foto" type="url" placeholder="https://...">
-      </div>
-      <p class="form-note">Esta primera versión guarda las publicaciones en este navegador. Todavía no aparecen automáticamente en otros dispositivos.</p>
-      <button class="btn btn-lima full" type="submit">Guardar publicación</button>
-    </form>
-  </div>
-</div>
-
 <script>
-const fotos = {
-  tecnologia:"https://images.unsplash.com/photo-1498049794561-7780e7231661?w=700",
-  hogar:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700",
-  vehiculos:"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700",
-  herramientas:"https://images.unsplash.com/photo-1504148455328-c376907d081c?w=700",
-  deportes:"https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=700",
-  otros:"https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=700"
-};
+  document.getElementById("formBuscar").addEventListener("submit", function(event) {
+    event.preventDefault();
 
-const ejemplos = [
- {id:1,nombre:"Notebook para estudiar y trabajar",precio:450000,categoria:"Tecnología",localidad:"Santa Fe",whatsapp:"",foto:fotos.tecnologia},
- {id:2,nombre:"Sillón moderno de dos cuerpos",precio:180000,categoria:"Hogar",localidad:"Esperanza",whatsapp:"",foto:fotos.hogar},
- {id:3,nombre:"Automóvil usado en excelente estado",precio:8500000,categoria:"Vehículos",localidad:"Santa Fe",whatsapp:"",foto:fotos.vehiculos},
- {id:4,nombre:"Juego de herramientas",precio:95000,categoria:"Herramientas",localidad:"Laguna Paiva",whatsapp:"",foto:fotos.herramientas},
- {id:5,nombre:"Bicicleta para entrenamiento",precio:160000,categoria:"Deportes",localidad:"Recreo",whatsapp:"",foto:fotos.deportes},
- {id:6,nombre:"Accesorios y artículos varios",precio:25000,categoria:"Otros",localidad:"Esperanza",whatsapp:"",foto:fotos.otros}
-];
+    const consulta = document.getElementById("buscar").value.trim().toLowerCase();
+    const productos = document.querySelectorAll(".producto");
+    let encontrados = 0;
 
-let categoriaActual="Todos";
-let publicaciones=[];
-try { publicaciones=JSON.parse(localStorage.getItem("comprazo_publicaciones")||"[]"); } catch(e) { publicaciones=[]; }
+    productos.forEach(producto => {
+      const coincide = producto.innerText.toLowerCase().includes(consulta);
+      producto.style.display = coincide ? "" : "none";
+      if (coincide) encontrados++;
+    });
 
-function todosLosProductos(){
- return [...publicaciones,...ejemplos];
-}
+    document.getElementById("productos").scrollIntoView({behavior: "smooth"});
 
-function precioPesos(valor){
- return "$ "+Number(valor).toLocaleString("es-AR");
-}
-
-function dibujarProductos(){
- const busqueda=document.getElementById("busqueda").value.toLowerCase().trim();
- const orden=document.getElementById("orden").value;
- let productos=todosLosProductos().filter(p=>{
-  const coincideCategoria=categoriaActual==="Todos"||p.categoria===categoriaActual;
-  const coincideTexto=(p.nombre+" "+p.categoria+" "+p.localidad).toLowerCase().includes(busqueda);
-  return coincideCategoria&&coincideTexto;
- });
- if(orden==="menor") productos.sort((a,b)=>a.precio-b.precio);
- if(orden==="mayor") productos.sort((a,b)=>b.precio-a.precio);
- document.getElementById("contador").textContent=productos.length+" productos";
- const lista=document.getElementById("listaProductos");
- if(!productos.length){
-  lista.innerHTML='<div class="empty">No encontramos productos con esa búsqueda.<br>¡Probá con otra palabra!</div>';
-  return;
- }
- lista.innerHTML=productos.map(p=>{
-  const enlace=p.whatsapp
-   ? "https://wa.me/"+p.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent("Hola, vi tu publicación en CompraZo: "+p.nombre)
-   : "javascript:void(0)";
-  return `<article class="product">
-   <img src="${escapar(p.foto||fotos.otros)}" alt="${escapar(p.nombre)}" onerror="this.src='${fotos.otros}'">
-   <div class="product-info">
-    <span class="tag">${escapar(p.categoria)}</span>
-    <h3>${escapar(p.nombre)}</h3>
-    <div class="price">${precioPesos(p.precio)}</div>
-    <div class="location">📍 ${escapar(p.localidad)}</div>
-    ${p.whatsapp?`<a class="contact" href="${enlace}" target="_blank" rel="noopener">Consultar por WhatsApp</a>`:'<span class="contact" style="background:#e9eee9;color:#657168">Producto de ejemplo</span>'}
-   </div>
-  </article>`;
- }).join("");
-}
-
-function escapar(texto){
- return String(texto).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function filtrar(categoria,boton){
- categoriaActual=categoria;
- document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
- boton.classList.add("active");
- dibujarProductos();
-}
-
-function mostrarPublicacion(){
- document.getElementById("modal").classList.add("open");
-}
-function cerrarModal(){
- document.getElementById("modal").classList.remove("open");
-}
-document.getElementById("modal").addEventListener("click",e=>{
- if(e.target.id==="modal") cerrarModal();
-});
-
-document.getElementById("formPublicacion").addEventListener("submit",e=>{
- e.preventDefault();
- const producto={
-  id:Date.now(),
-  nombre:document.getElementById("nombre").value.trim(),
-  precio:Number(document.getElementById("precio").value),
-  categoria:document.getElementById("categoria").value,
-  localidad:document.getElementById("localidad").value.trim(),
-  whatsapp:document.getElementById("whatsapp").value.trim(),
-  foto:document.getElementById("foto").value.trim()||fotos.otros
- };
- publicaciones.unshift(producto);
- try {
-  localStorage.setItem("comprazo_publicaciones",JSON.stringify(publicaciones));
- } catch(error) {
-  alert("No se pudo guardar la publicación en este navegador.");
-  return;
- }
- e.target.reset();
- cerrarModal();
- categoriaActual="Todos";
- document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
- document.querySelector(".cat").classList.add("active");
- dibujarProductos();
- document.getElementById("productos").scrollIntoView({behavior:"smooth"});
- alert("¡Tu publicación se guardó en este navegador!");
-});
-
-dibujarProductos();
+    if (!consulta) {
+      productos.forEach(producto => producto.style.display = "");
+    } else if (!encontrados) {
+      alert("No encontramos productos con ese nombre. Probá otra búsqueda.");
+    }
+  });
 </script>
+
 </body>
 </html>
