@@ -464,3 +464,188 @@ footer {
   .publish-form { padding: 17px; }
   .section-heading h2 { font-size: 23px; }
 }
+
+
+/* ========================================
+   RECUPERAR CONTRASEÑA - COMPRAZO
+======================================== */
+
+#recuperarCuenta {
+  width: min(92%, 480px);
+  margin: 45px auto;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #e5eae6;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(20, 60, 35, 0.10);
+  animation: aparecerRecuperacion 0.35s ease;
+}
+
+#recuperarCuenta[hidden] {
+  display: none !important;
+}
+
+#recuperarCuenta h2 {
+  color: #153d2b;
+  font-size: 26px;
+  margin: 0 0 12px;
+  font-weight: 800;
+}
+
+#recuperarCuenta > p {
+  color: #68766d;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+#formNuevaClave {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#formNuevaClave label {
+  color: #294536;
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+#formNuevaClave input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid #dce5de;
+  border-radius: 11px;
+  background: #f8faf8;
+  font-size: 15px;
+  outline: none;
+  transition: 0.2s;
+}
+
+#formNuevaClave input:focus {
+  border-color: #22a05a;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(34, 160, 90, 0.12);
+}
+
+#formNuevaClave button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #159447, #78bd36);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#formNuevaClave button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(21, 148, 71, 0.22);
+}
+
+#formNuevaClave button:active {
+  transform: scale(0.98);
+}
+
+#mensajeNuevaClave {
+  min-height: 22px;
+  margin: 10px 0 0;
+  color: #168344;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@keyframes aparecerRecuperacion {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Adaptación para celulares */
+@media (max-width: 600px) {
+  #recuperarCuenta {
+    width: auto;
+    margin: 25px 15px;
+    padding: 23px 19px;
+  }
+
+  #recuperarCuenta h2 {
+    font-size: 23px;
+  }
+}
+
+
+/* ========================================
+   CUENTA INICIADA - COMPRAZO
+======================================== */
+
+#cuentaConectada {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 25px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #ffffff;
+  border: 1px solid #e2ebe4;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(20, 60, 35, 0.08);
+  text-align: center;
+}
+
+#cuentaConectada[hidden] {
+  display: none !important;
+}
+
+#usuarioActual {
+  margin: 0;
+  padding: 5px 0;
+  color: #244b34;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#btnSalir {
+  min-width: 150px;
+  padding: 12px 22px;
+  border: 1px solid #dce5de;
+  border-radius: 10px;
+  background: #f4f8f4;
+  color: #315640;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#btnSalir:hover {
+  background: #e8f3e9;
+  border-color: #9bc9a7;
+}
+
+#mensajeCuenta {
+  margin: 18px auto;
+  padding: 12px 16px;
+  max-width: 600px;
+  text-align: center;
+  line-height: 1.7;
+  font-size: 14px;
+  color: #168344;
+  font-weight: 600;
+}

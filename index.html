@@ -67,10 +67,13 @@
         <div class="form-actions">
           <button class="primary-button" id="btnIngresar" type="button">Iniciar sesión</button>
           <button class="secondary-button" id="btnRegistrar" type="button">Crear cuenta</button>
+          
         </div>
+        <button type="button" id="btnOlvideClave" class="secondary-button" hidden>
+          ¿Olvidaste tu contraseña?
+        </button>
       </div>
-
-      <div id="cuentaConectada" hidden>
+          <div id="cuentaConectada" hidden>
         <h3>¡Bienvenido a CompraZo!</h3>
         <p id="usuarioActual"></p>
         <button class="secondary-button" id="btnSalir" type="button">Cerrar sesión</button>
@@ -79,6 +82,36 @@
       <p id="mensajeCuenta" class="form-message" role="status"></p>
     </div>
   </section>
+
+<section id="recuperarCuenta" hidden>
+  <h2>Recuperar contraseña</h2>
+  <p>Ingresá tu nueva contraseña para volver a tu cuenta de CompraZo.</p>
+
+  <form id="formNuevaClave">
+    <label for="nuevaClave">Nueva contraseña</label>
+    <input
+      type="password"
+      id="nuevaClave"
+      minlength="6"
+      required
+      placeholder="Mínimo 6 caracteres"
+    >
+
+    <label for="confirmarClave">Confirmar contraseña</label>
+    <input
+      type="password"
+      id="confirmarClave"
+      minlength="6"
+      required
+      placeholder="Repetí la contraseña"
+    >
+
+    <button type="submit" class="primary-button">
+      Guardar nueva contraseña
+    </button>
+    <p id="mensajeNuevaClave"></p>
+  </form>
+</section>
 
   <section id="categorias" class="section">
     <div class="section-heading">
