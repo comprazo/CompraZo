@@ -7,398 +7,211 @@
   <meta name="theme-color" content="#103d32">
   <meta name="description" content="CompraZo: encontrá productos, descubrí ofertas y publicá lo que querés vender.">
   <title>CompraZo | Lo que buscás. Alguien lo tiene.</title>
+  <link rel="stylesheet" href="styles.css">
 
-  <style>
-    :root {
-      --verde: #103d32;
-      --verde2: #17634c;
-      --lima: #d6f36a;
-      --coral: #ff765f;
-      --fondo: #f5f7f2;
-      --texto: #202c27;
-      --blanco: #ffffff;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: var(--fondo);
-      color: var(--texto);
-    }
-
-    header {
-      background: var(--verde);
-      color: white;
-      padding: 17px 6%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-
-    .logo {
-      font-size: 29px;
-      font-weight: 900;
-      letter-spacing: -1px;
-    }
-
-    .logo span { color: var(--lima); }
-
-    nav { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-
-    nav a {
-      color: white;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: bold;
-    }
-
-    .publicar {
-      background: var(--lima);
-      color: var(--verde);
-      padding: 11px 17px;
-      border-radius: 25px;
-    }
-
-    .hero {
-      background: linear-gradient(115deg, #103d32, #247d5c);
-      color: white;
-      padding: 65px 7%;
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 30px;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    .hero h1 {
-      font-size: clamp(35px, 5vw, 58px);
-      line-height: 1.08;
-      margin-bottom: 18px;
-    }
-
-    .hero h1 span { color: var(--lima); }
-
-    .hero p {
-      font-size: 17px;
-      line-height: 1.6;
-      max-width: 540px;
-      color: #e1eee8;
-      margin-bottom: 25px;
-    }
-
-    .hero-art {
-      font-size: 125px;
-      text-align: center;
-      filter: drop-shadow(0 15px 15px #0004);
-    }
-
-    .buscador {
-      background: white;
-      padding: 7px;
-      border-radius: 40px;
-      display: flex;
-      max-width: 600px;
-      box-shadow: 0 8px 25px #0002;
-    }
-
-    .buscador input {
-      border: none;
-      outline: none;
-      flex: 1;
-      min-width: 0;
-      padding: 14px 18px;
-      font-size: 15px;
-    }
-
-    .buscador button {
-      border: none;
-      background: var(--coral);
-      color: white;
-      padding: 13px 23px;
-      border-radius: 30px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    main { padding: 42px 6%; }
-
-    .titulo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 22px;
-      gap: 15px;
-    }
-
-    .titulo h2 { font-size: 25px; }
-
-    .categorias {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 14px;
-      margin-bottom: 48px;
-    }
-
-    .categoria {
-      background: white;
-      padding: 23px 10px;
-      text-align: center;
-      border-radius: 17px;
-      text-decoration: none;
-      color: var(--texto);
-      box-shadow: 0 3px 15px #183b2510;
-      transition: .2s;
-      border: 1px solid #e9eee7;
-    }
-
-    .categoria:hover, .producto:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px #183b2520;
-    }
-
-    .categoria .emoji { font-size: 32px; display: block; margin-bottom: 10px; }
-    .categoria strong { font-size: 13px; }
-
-    .productos {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 19px;
-    }
-
-    .producto {
-      background: white;
-      border-radius: 17px;
-      overflow: hidden;
-      border: 1px solid #e9eee7;
-      transition: .2s;
-    }
-
-    .producto img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      display: block;
-      background: #e8eee8;
-    }
-
-    .producto-info { padding: 16px; }
-
-    .etiqueta {
-      display: inline-block;
-      background: #edf7d9;
-      color: #41601e;
-      padding: 5px 9px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
-
-    .producto h3 { font-size: 16px; margin-bottom: 8px; }
-
-    .precio {
-      font-size: 21px;
-      color: var(--verde2);
-      font-weight: 900;
-      margin: 10px 0;
-    }
-
-    .ubicacion { color: #77827b; font-size: 12px; }
-
-    .anuncio {
-      background: var(--lima);
-      border-radius: 20px;
-      padding: 30px;
-      margin: 48px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .anuncio h2 { font-size: 25px; margin-bottom: 8px; }
-    .anuncio p { line-height: 1.5; }
-
-    .anuncio a {
-      background: var(--verde);
-      color: white;
-      padding: 14px 20px;
-      border-radius: 30px;
-      text-decoration: none;
-      white-space: nowrap;
-      font-weight: bold;
-    }
-
-    footer {
-      background: var(--verde);
-      color: white;
-      padding: 35px 6%;
-      text-align: center;
-      line-height: 1.8;
-    }
-
-    footer strong { color: var(--lima); }
-
-    @media(max-width: 900px) {
-      .categorias { grid-template-columns: repeat(3, 1fr); }
-      .productos { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media(max-width: 600px) {
-      header { justify-content: center; text-align: center; }
-      nav { justify-content: center; }
-      .hero { grid-template-columns: 1fr; text-align: center; padding: 45px 6%; }
-      .hero p { margin-left: auto; margin-right: auto; }
-      .hero-art { font-size: 75px; }
-      .buscador { margin: auto; }
-      .buscador button { padding: 12px 15px; }
-      main { padding: 32px 4%; }
-      .categorias { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .productos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .producto img { height: 135px; }
-      .producto-info { padding: 11px; }
-      .producto h3 { font-size: 14px; }
-      .precio { font-size: 17px; }
-      .anuncio { flex-direction: column; text-align: center; }
-    }
-  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
-
 <body>
 
-<header>
-  <div class="logo">Compra<span>Zo</span></div>
+<header class="header">
+  <a class="logo" href="#">Compra<span>Zo</span></a>
   <nav>
     <a href="#categorias">Categorías</a>
     <a href="#productos">Productos</a>
-    <a href="#publicar">Vender</a>
-    <a class="publicar" href="#publicar">+ Publicar gratis</a>
+    <a href="#cuenta">Mi cuenta</a>
+    <a href="#publicar" class="nav-button">+ Publicar gratis</a>
   </nav>
 </header>
 
 <section class="hero">
-  <div>
+  <div class="hero-content">
+    <span class="eyebrow">EL MERCADO ESTÁ ACÁ</span>
     <h1>Lo que buscás.<br><span>Alguien lo tiene.</span></h1>
-    <p>Descubrí oportunidades, encontrá productos y conectá con vendedores. Comprar y vender puede ser más fácil.</p>
+    <p>Descubrí oportunidades, encontrá productos y conectá directamente con vendedores.</p>
 
-    <form class="buscador" id="formBuscar">
+    <form class="search-box" id="formBuscar">
       <input id="buscar" type="search" placeholder="¿Qué estás buscando?" aria-label="Buscar productos">
       <button type="submit">Buscar</button>
     </form>
   </div>
-  <div class="hero-art">🛍️</div>
+  <div class="hero-art" aria-hidden="true">🛍️</div>
 </section>
 
 <main>
 
-  <section id="categorias">
-    <div class="titulo">
-      <h2>Explorá categorías</h2>
+  <section id="cuenta" class="section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow dark">COMPRAZO</span>
+        <h2>Tu cuenta</h2>
+        <p class="section-description">Registrate o ingresá para publicar tus productos.</p>
+      </div>
     </div>
 
-    <div class="categorias">
-      <a class="categoria" href="#productos"><span class="emoji">📱</span><strong>Tecnología</strong></a>
-      <a class="categoria" href="#productos"><span class="emoji">🚗</span><strong>Vehículos</strong></a>
-      <a class="categoria" href="#productos"><span class="emoji">🏠</span><strong>Hogar</strong></a>
-      <a class="categoria" href="#productos"><span class="emoji">👕</span><strong>Indumentaria</strong></a>
-      <a class="categoria" href="#productos"><span class="emoji">🔧</span><strong>Herramientas</strong></a>
-      <a class="categoria" href="#productos"><span class="emoji">🎮</span><strong>Entretenimiento</strong></a>
-    </div>
-  </section>
+    <div class="publish-form">
+      <div id="cuentaDesconectada">
+        <div class="form-grid">
+          <label class="field full">
+            Correo electrónico
+            <input id="emailCuenta" type="email" placeholder="tucorreo@email.com" autocomplete="email">
+          </label>
 
-  <section id="productos">
-    <div class="titulo">
-      <h2>Productos destacados</h2>
-    </div>
-
-    <div class="productos" id="listaProductos">
-
-      <article class="producto">
-        <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600" alt="Teléfono celular">
-        <div class="producto-info">
-          <span class="etiqueta">Tecnología</span>
-          <h3>Smartphone</h3>
-          <p class="precio">Consultar precio</p>
-          <p class="ubicacion">📍 Argentina</p>
+          <label class="field full">
+            Contraseña
+            <input id="passwordCuenta" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+          </label>
         </div>
-      </article>
 
-      <article class="producto">
-        <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600" alt="Computadora portátil">
-        <div class="producto-info">
-          <span class="etiqueta">Informática</span>
-          <h3>Notebook</h3>
-          <p class="precio">Consultar precio</p>
-          <p class="ubicacion">📍 Argentina</p>
+        <div class="form-actions">
+          <button class="primary-button" id="btnIngresar" type="button">Iniciar sesión</button>
+          <button class="secondary-button" id="btnRegistrar" type="button">Crear cuenta</button>
         </div>
-      </article>
+      </div>
 
-      <article class="producto">
-        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600" alt="Auriculares">
-        <div class="producto-info">
-          <span class="etiqueta">Audio</span>
-          <h3>Auriculares</h3>
-          <p class="precio">Consultar precio</p>
-          <p class="ubicacion">📍 Argentina</p>
-        </div>
-      </article>
+      <div id="cuentaConectada" hidden>
+        <h3>¡Bienvenido a CompraZo!</h3>
+        <p id="usuarioActual"></p>
+        <button class="secondary-button" id="btnSalir" type="button">Cerrar sesión</button>
+      </div>
 
-      <article class="producto">
-        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600" alt="Zapatillas deportivas">
-        <div class="producto-info">
-          <span class="etiqueta">Indumentaria</span>
-          <h3>Zapatillas</h3>
-          <p class="precio">Consultar precio</p>
-          <p class="ubicacion">📍 Argentina</p>
-        </div>
-      </article>
-
+      <p id="mensajeCuenta" class="form-message" role="status"></p>
     </div>
   </section>
 
-  <section class="anuncio" id="publicar">
+  <section id="categorias" class="section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow dark">DESCUBRÍ</span>
+        <h2>Explorá categorías</h2>
+      </div>
+    </div>
+
+    <div class="categories">
+      <button class="category" data-category="Tecnología"><span>📱</span> Tecnología</button>
+      <button class="category" data-category="Vehículos"><span>🚗</span> Vehículos</button>
+      <button class="category" data-category="Hogar"><span>🏠</span> Hogar</button>
+      <button class="category" data-category="Indumentaria"><span>👕</span> Indumentaria</button>
+      <button class="category" data-category="Herramientas"><span>🔧</span> Herramientas</button>
+      <button class="category" data-category="Entretenimiento"><span>🎮</span> Entretenimiento</button>
+      <button class="category" data-category="Deportes"><span>⚽</span> Deportes</button>
+      <button class="category" data-category="Otros"><span>📦</span> Otros</button>
+    </div>
+  </section>
+
+  <section id="productos" class="section">
+    <div class="section-heading products-heading">
+      <div>
+        <span class="eyebrow dark">OPORTUNIDADES</span>
+        <h2>Productos publicados</h2>
+      </div>
+      <button id="verTodos" class="text-button" type="button">Ver todos</button>
+    </div>
+
+    <p id="mensajeVacio" class="empty-message">Todavía no hay publicaciones. ¡Sé el primero en publicar!</p>
+    <div id="listaProductos" class="products-grid"></div>
+  </section>
+
+  <section class="seller-banner">
     <div>
+      <span class="eyebrow">TU OPORTUNIDAD</span>
       <h2>¿Tenés algo para vender?</h2>
-      <p>Publicá tus productos y conectá con personas interesadas.</p>
+      <p>Publicá gratis y conectá con personas interesadas en tus productos.</p>
     </div>
-    <a href="mailto:contacto@comprazo.com?subject=Quiero%20publicar%20en%20CompraZo">Quiero vender</a>
+    <a href="#publicar" class="banner-button">Publicar producto</a>
   </section>
 
+  <section id="publicar" class="section publish-section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow dark">VENDE EN COMPRAZO</span>
+        <h2>Publicá tu producto</h2>
+        <p class="section-description">Completá los datos y prepará tu publicación.</p>
+      </div>
+    </div>
+
+    <form id="formPublicar" class="publish-form">
+      <div class="form-grid">
+        <label class="field full">
+          Nombre del producto *
+          <input id="nombre" type="text" maxlength="80" placeholder="Ej.: Notebook Lenovo" required>
+        </label>
+
+        <label class="field">
+          Categoría *
+          <select id="categoria" required>
+            <option value="">Seleccionar categoría</option>
+            <option>Tecnología</option>
+            <option>Vehículos</option>
+            <option>Hogar</option>
+            <option>Indumentaria</option>
+            <option>Herramientas</option>
+            <option>Entretenimiento</option>
+            <option>Deportes</option>
+            <option>Otros</option>
+          </select>
+        </label>
+
+        <label class="field">
+          Estado *
+          <select id="estado" required>
+            <option value="">Seleccionar estado</option>
+            <option>Nuevo</option>
+            <option>Usado</option>
+          </select>
+        </label>
+
+        <label class="field">
+          Precio en pesos *
+          <input id="precio" type="number" min="0" step="1" placeholder="Ej.: 150000" required>
+        </label>
+
+        <label class="field">
+          Provincia *
+          <input id="provincia" type="text" maxlength="60" placeholder="Ej.: Santa Fe" required>
+        </label>
+
+        <label class="field full">
+          Localidad *
+          <input id="localidad" type="text" maxlength="60" placeholder="Ej.: Laguna Paiva" required>
+        </label>
+
+        <label class="field full">
+          Descripción *
+          <textarea id="descripcion" rows="4" maxlength="1000" placeholder="Contá los detalles del producto..." required></textarea>
+        </label>
+
+        <label class="field full">
+          Fotos del producto (máximo 5)
+          <input id="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <small>Elegí fotos claras. Se optimizan para ocupar menos espacio.</small>
+        </label>
+
+        <div id="vistaFotos" class="photo-preview full"></div>
+
+        <label class="field full">
+          WhatsApp de contacto *
+          <input id="whatsapp" type="tel" placeholder="Ej.: 5493421234567" required>
+          <small>Ingresá el código de país y área, sin +, espacios ni guiones.</small>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button class="primary-button" type="submit">Publicar producto</button>
+        <button class="secondary-button" type="reset">Limpiar formulario</button>
+      </div>
+
+      <p id="estadoFormulario" class="form-message" role="status"></p>
+    </form>
+  </section>
 </main>
 
 <footer>
-  <div class="logo">Compra<span>Zo</span></div>
+  <a class="logo footer-logo" href="#">Compra<span>Zo</span></a>
   <p>Lo que buscás. Alguien lo tiene.</p>
-  <p>Un espacio para comprar, vender y descubrir.</p>
-  <small>© 2026 CompraZo. Proyecto en desarrollo.</small>
+  <p class="footer-small">© 2026 CompraZo. Proyecto en desarrollo.</p>
 </footer>
-
-<script>
-  document.getElementById("formBuscar").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const consulta = document.getElementById("buscar").value.trim().toLowerCase();
-    const productos = document.querySelectorAll(".producto");
-    let encontrados = 0;
-
-    productos.forEach(producto => {
-      const coincide = producto.innerText.toLowerCase().includes(consulta);
-      producto.style.display = coincide ? "" : "none";
-      if (coincide) encontrados++;
-    });
-
-    document.getElementById("productos").scrollIntoView({behavior: "smooth"});
-
-    if (!consulta) {
-      productos.forEach(producto => producto.style.display = "");
-    } else if (!encontrados) {
-      alert("No encontramos productos con ese nombre. Probá otra búsqueda.");
-    }
-  });
-</script>
 
 </body>
 </html>
