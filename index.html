@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CompraZo | Compra y venta simple</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><a class="logo" href="#">🟢 CompraZo</a><button id="newAd">＋ Publicar gratis</button></header>
+<section class="hero"><p class="tag">COMPRA · VENDE · RECIRCULA</p><h1>Lo que buscás.<br><span>Alguien lo tiene.</span></h1><p>Encontrá productos y vendé lo que ya no usás.</p>
+<div class="search"><input id="search" placeholder="¿Qué estás buscando?"><button id="searchBtn">Buscar</button></div><small>Una plataforma simple para comprar y vender.</small></section>
+<main><div class="head"><h2>Explorá publicaciones</h2><select id="sort"><option value="recent">Más recientes</option><option value="low">Precio menor</option><option value="high">Precio mayor</option></select></div>
+<div class="chips"><button data-cat="Todos" class="active">Todos</button><button data-cat="Tecnología">Tecnología</button><button data-cat="Hogar">Hogar</button><button data-cat="Vehículos">Vehículos</button><button data-cat="Deportes">Deportes</button><button data-cat="Otros">Otros</button></div>
+<div id="products" class="products"></div><p id="empty" hidden>No hay resultados. Probá otra búsqueda.</p>
+<section class="sell"><h2>¿Tenés algo para vender?</h2><p>Creá tu anuncio en pocos pasos.</p><button id="newAd2">Crear publicación ＋</button></section>
+<section><h2>¿Cómo funciona?</h2><div class="steps"><article><b>01</b><h3>Buscá</h3><p>Encontrá productos por categoría o buscador.</p></article><article><b>02</b><h3>Publicá</h3><p>Agregá título, precio y descripción.</p></article><article><b>03</b><h3>Contactá</h3><p>Hablá con quien vende y coordiná.</p></article></div></section></main>
+<footer>CompraZo · Proyecto inicial de demostración</footer>
+<dialog id="dialog"><form id="form"><button type="button" id="close" class="x">×</button><h2>Publicá tu producto</h2>
+<label>Título<input name="title" required placeholder="Ej. Bicicleta rodado 29"></label>
+<label>Categoría<select name="category"><option>Tecnología</option><option>Hogar</option><option>Vehículos</option><option>Deportes</option><option>Otros</option></select></label>
+<label>Precio en pesos<input name="price" type="number" min="1" required placeholder="Ej. 150000"></label>
+<label>Descripción<textarea name="description" required placeholder="Estado, detalles y qué incluye"></textarea></label>
+<label>Vendedor<input name="seller" required placeholder="Tu nombre"></label>
+<label>WhatsApp con código de país<input name="phone" required placeholder="5493421234567"></label>
+<button type="submit">Guardar anuncio de prueba</button><small>Los anuncios se guardan solo en este navegador; aún no son visibles para otros usuarios.</small></form></dialog>
+<script src="app.js"></script></body></html>
