@@ -11,10 +11,7 @@
 
   <link rel="stylesheet" href="styles.css">
 
-  <!-- Excel y CSV -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-
-  <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
   <script src="app.js" defer></script>
@@ -22,7 +19,6 @@
 
 <body>
 
-  <!-- ENCABEZADO -->
   <header class="site-header">
     <div class="header-container">
 
@@ -37,9 +33,7 @@
         <a href="#publicar">Publicar</a>
         <a href="#cuenta">Mi cuenta</a>
         <a href="https://www.correoargentino.com.ar/MiCorreo/public/appwelcome"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="enlace-correo">
+           target="_blank" rel="noopener noreferrer" class="enlace-correo">
           Envíos Correo Argentino
         </a>
       </nav>
@@ -52,7 +46,6 @@
     <!-- PORTADA -->
     <section id="inicio" class="hero">
       <div class="hero-content">
-
         <span class="hero-tag">COMPRA Y VENTA ONLINE</span>
 
         <h1>
@@ -68,24 +61,55 @@
         <a href="#productos" class="primary-button">
           Explorar productos
         </a>
-
       </div>
     </section>
 
-    <!-- BUSCADOR -->
+    <!-- BUSCADOR AVANZADO -->
     <section class="search-section">
+
+      <div class="section-heading">
+        <h2>Encontrá lo que estás buscando</h2>
+        <p>Buscá por producto, categoría y ubicación.</p>
+      </div>
 
       <form id="formBuscar" class="search-form">
 
         <input
           type="search"
           id="buscar"
-          placeholder="¿Qué estás buscando?"
+          placeholder="¿Qué producto estás buscando?"
           aria-label="Buscar productos"
+        >
+
+        <select id="filtroCategoria" aria-label="Filtrar por categoría">
+          <option value="Todas">Todas las categorías</option>
+          <option value="Electrónica">Electrónica</option>
+          <option value="Hogar">Hogar</option>
+          <option value="Vehículos">Vehículos</option>
+          <option value="Deportes">Deportes</option>
+          <option value="Moda">Moda</option>
+          <option value="Herramientas">Herramientas</option>
+          <option value="Inmuebles">Inmuebles</option>
+          <option value="Otros">Otros</option>
+        </select>
+
+        <select id="filtroProvincia" aria-label="Filtrar por provincia">
+          <option value="Todas">Todas las provincias</option>
+        </select>
+
+        <input
+          type="search"
+          id="filtroLocalidad"
+          placeholder="Localidad (ej. Esperanza)"
+          aria-label="Filtrar por localidad"
         >
 
         <button type="submit" class="primary-button">
           Buscar
+        </button>
+
+        <button type="button" id="limpiarFiltros" class="secondary-button">
+          Limpiar filtros
         </button>
 
       </form>
@@ -103,62 +127,36 @@
       <div id="cuentaDesconectada" class="account-card">
 
         <label for="emailCuenta">Correo electrónico</label>
-
-        <input
-          type="email"
-          id="emailCuenta"
-          placeholder="tuemail@ejemplo.com"
-          autocomplete="email"
-        >
+        <input type="email" id="emailCuenta"
+               placeholder="tuemail@ejemplo.com"
+               autocomplete="email">
 
         <label for="passwordCuenta">Contraseña</label>
-
-        <input
-          type="password"
-          id="passwordCuenta"
-          placeholder="Tu contraseña"
-          autocomplete="current-password"
-        >
+        <input type="password" id="passwordCuenta"
+               placeholder="Tu contraseña"
+               autocomplete="current-password">
 
         <div class="form-actions">
 
-          <button
-            class="primary-button"
-            id="btnIngresar"
-            type="button"
-          >
+          <button class="primary-button" id="btnIngresar" type="button">
             Iniciar sesión
           </button>
 
-          <button
-            class="secondary-button"
-            id="btnRegistrar"
-            type="button"
-          >
+          <button class="secondary-button" id="btnRegistrar" type="button">
             Crear cuenta
           </button>
 
-          <button
-            type="button"
-            id="btnOlvideClave"
-            class="secondary-button"
-            hidden
-          >
+          <button type="button" id="btnOlvideClave"
+                  class="secondary-button" hidden>
             ¿Olvidaste tu contraseña?
           </button>
 
         </div>
-
       </div>
 
       <div id="cuentaConectada" hidden>
-
         <p id="usuarioActual"></p>
-
-        <button type="button" id="btnSalir">
-          Cerrar sesión
-        </button>
-
+        <button type="button" id="btnSalir">Cerrar sesión</button>
       </div>
 
       <p id="mensajeCuenta" aria-live="polite"></p>
@@ -170,31 +168,19 @@
 
       <h2>Recuperar contraseña</h2>
 
-      <p>
-        Ingresá tu nueva contraseña para volver a tu cuenta de CompraZo.
-      </p>
+      <p>Ingresá tu nueva contraseña para volver a tu cuenta de CompraZo.</p>
 
       <form id="formNuevaClave">
 
         <label for="nuevaClave">Nueva contraseña</label>
-
-        <input
-          type="password"
-          id="nuevaClave"
-          minlength="6"
-          required
-          placeholder="Mínimo 6 caracteres"
-        >
+        <input type="password" id="nuevaClave"
+               minlength="6" required
+               placeholder="Mínimo 6 caracteres">
 
         <label for="confirmarClave">Confirmar contraseña</label>
-
-        <input
-          type="password"
-          id="confirmarClave"
-          minlength="6"
-          required
-          placeholder="Repetí la contraseña"
-        >
+        <input type="password" id="confirmarClave"
+               minlength="6" required
+               placeholder="Repetí la contraseña">
 
         <button type="submit" class="primary-button">
           Guardar nueva contraseña
@@ -203,7 +189,6 @@
         <p id="mensajeNuevaClave" aria-live="polite"></p>
 
       </form>
-
     </section>
 
     <!-- CATEGORÍAS -->
@@ -217,65 +202,50 @@
       <div class="categories-grid">
 
         <button type="button" data-categoria="Electrónica" class="category-card">
-          <span>📱</span>
-          <strong>Electrónica</strong>
+          <span>📱</span><strong>Electrónica</strong>
         </button>
 
         <button type="button" data-categoria="Hogar" class="category-card">
-          <span>🏠</span>
-          <strong>Hogar</strong>
+          <span>🏠</span><strong>Hogar</strong>
         </button>
 
         <button type="button" data-categoria="Vehículos" class="category-card">
-          <span>🚗</span>
-          <strong>Vehículos</strong>
+          <span>🚗</span><strong>Vehículos</strong>
         </button>
 
         <button type="button" data-categoria="Deportes" class="category-card">
-          <span>⚽</span>
-          <strong>Deportes</strong>
+          <span>⚽</span><strong>Deportes</strong>
         </button>
 
         <button type="button" data-categoria="Moda" class="category-card">
-          <span>👕</span>
-          <strong>Moda</strong>
+          <span>👕</span><strong>Moda</strong>
         </button>
 
         <button type="button" data-categoria="Herramientas" class="category-card">
-          <span>🔧</span>
-          <strong>Herramientas</strong>
+          <span>🔧</span><strong>Herramientas</strong>
         </button>
 
         <button type="button" data-categoria="Inmuebles" class="category-card">
-          <span>🏡</span>
-          <strong>Inmuebles</strong>
+          <span>🏡</span><strong>Inmuebles</strong>
         </button>
 
         <button type="button" data-categoria="Otros" class="category-card">
-          <span>📦</span>
-          <strong>Otros</strong>
+          <span>📦</span><strong>Otros</strong>
         </button>
 
       </div>
-
     </section>
 
     <!-- PUBLICIDAD -->
     <section class="advertising-section">
-
       <div class="advertising-box">
-
         <span>ESPACIO PUBLICITARIO</span>
-
         <h2>Tu negocio puede estar acá</h2>
-
         <p>
           Próximamente, publicidad y promociones
           de comercios y emprendimientos.
         </p>
-
       </div>
-
     </section>
 
     <!-- PRODUCTOS -->
@@ -286,11 +256,7 @@
         <p>Descubrí lo que otros tienen para ofrecer.</p>
       </div>
 
-      <button
-        type="button"
-        id="verTodos"
-        class="secondary-button"
-      >
+      <button type="button" id="verTodos" class="secondary-button">
         Ver todos los productos
       </button>
 
@@ -313,24 +279,15 @@
         <form id="formPublicar">
 
           <div class="form-group">
-
             <label for="nombre">Nombre del producto</label>
-
-            <input
-              type="text"
-              id="nombre"
-              required
-              placeholder="Ejemplo: Bicicleta rodado 29"
-            >
-
+            <input type="text" id="nombre" required
+                   placeholder="Ejemplo: Bicicleta rodado 29">
           </div>
 
           <div class="form-row">
 
             <div class="form-group">
-
               <label for="categoria">Categoría</label>
-
               <select id="categoria" required>
                 <option value="">Seleccionar categoría</option>
                 <option value="Electrónica">Electrónica</option>
@@ -342,120 +299,69 @@
                 <option value="Inmuebles">Inmuebles</option>
                 <option value="Otros">Otros</option>
               </select>
-
             </div>
 
             <div class="form-group">
-
               <label for="estado">Estado</label>
-
               <select id="estado" required>
                 <option value="">Seleccionar estado</option>
                 <option value="Nuevo">Nuevo</option>
                 <option value="Usado">Usado</option>
               </select>
-
             </div>
 
           </div>
 
           <div class="form-group">
-
             <label for="precio">Precio en pesos argentinos</label>
-
-            <input
-              type="number"
-              id="precio"
-              min="1"
-              required
-              placeholder="Ejemplo: 85000"
-            >
-
+            <input type="number" id="precio" min="1" required
+                   placeholder="Ejemplo: 85000">
           </div>
 
           <div class="form-row">
 
             <div class="form-group">
-
               <label for="provincia">Provincia</label>
-
-              <input
-                type="text"
-                id="provincia"
-                required
-                placeholder="Ejemplo: Santa Fe"
-              >
-
+              <input type="text" id="provincia" required
+                     placeholder="Ejemplo: Santa Fe">
             </div>
 
             <div class="form-group">
-
               <label for="localidad">Localidad</label>
-
-              <input
-                type="text"
-                id="localidad"
-                required
-                placeholder="Ejemplo: Laguna Paiva"
-              >
-
+              <input type="text" id="localidad" required
+                     placeholder="Ejemplo: Laguna Paiva">
             </div>
 
           </div>
 
           <div class="form-group">
-
             <label for="descripcion">Descripción</label>
-
-            <textarea
-              id="descripcion"
-              rows="5"
-              required
-              placeholder="Contá los detalles del producto..."
-            ></textarea>
-
+            <textarea id="descripcion" rows="5" required
+                      placeholder="Contá los detalles del producto..."></textarea>
           </div>
 
           <div class="form-group">
-
             <label for="fotos">Fotografías (máximo 5)</label>
-
-            <input
-              type="file"
-              id="fotos"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-            >
-
+            <input type="file" id="fotos"
+                   accept="image/jpeg,image/png,image/webp" multiple>
             <div id="vistaFotos" class="photo-preview"></div>
-
           </div>
 
           <div class="form-group">
-
             <label for="whatsapp">WhatsApp de contacto</label>
-
-            <input
-              type="tel"
-              id="whatsapp"
-              required
-              placeholder="Ejemplo: 549342..."
-            >
-
+            <input type="tel" id="whatsapp" required
+                   placeholder="Ejemplo: 549342...">
           </div>
 
           <div class="form-actions">
-
             <button type="submit" class="primary-button">
               Publicar producto
             </button>
-
           </div>
 
           <p id="estadoFormulario" aria-live="polite"></p>
 
         </form>
-
       </div>
 
       <!-- IMPORTACIÓN MASIVA -->
@@ -467,7 +373,6 @@
         </div>
 
         <div class="import-instructions">
-
           <h3>¿Cómo funciona?</h3>
 
           <ol>
@@ -482,132 +387,87 @@
             También podés descargar tu Google Sheets como Excel o CSV.
             Se aceptan archivos XLSX y CSV.
           </p>
-
         </div>
 
         <div class="form-actions">
-
-          <button
-            type="button"
-            id="btnDescargarPlantilla"
-            class="secondary-button"
-          >
+          <button type="button" id="btnDescargarPlantilla"
+                  class="secondary-button">
             📥 Descargar plantilla Excel
           </button>
-
         </div>
 
         <div class="form-group">
-
-          <label for="archivoPlanilla">
-            1. Seleccionar planilla Excel o CSV
-          </label>
-
-          <input
-            type="file"
-            id="archivoPlanilla"
-            accept=".xlsx,.xls,.csv"
-          >
-
+          <label for="archivoPlanilla">1. Seleccionar planilla Excel o CSV</label>
+          <input type="file" id="archivoPlanilla"
+                 accept=".xlsx,.xls,.csv">
         </div>
 
         <div class="form-group">
-
           <label for="archivosImportacion">
             2. Seleccionar fotografías (opcional)
           </label>
 
-          <input
-            type="file"
-            id="archivosImportacion"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-          >
+          <input type="file" id="archivosImportacion"
+                 accept="image/jpeg,image/png,image/webp" multiple>
 
           <small>
             Los nombres de los archivos deben coincidir
             con los indicados en la planilla.
           </small>
-
         </div>
 
         <div class="form-actions">
-
-          <button
-            type="button"
-            id="btnPrevisualizarImportacion"
-            class="primary-button"
-          >
+          <button type="button" id="btnPrevisualizarImportacion"
+                  class="primary-button">
             Revisar productos
           </button>
-
         </div>
 
-        <div
-          id="vistaPreviaImportacion"
-          class="import-preview"
-          aria-live="polite"
-        ></div>
+        <div id="vistaPreviaImportacion"
+             class="import-preview" aria-live="polite"></div>
 
         <div class="form-actions">
-
-          <button
-            type="button"
-            id="btnConfirmarImportacion"
-            class="primary-button"
-            disabled
-          >
+          <button type="button" id="btnConfirmarImportacion"
+                  class="primary-button" disabled>
             Confirmar y publicar productos
           </button>
-
         </div>
 
         <p id="estadoImportacion" aria-live="polite"></p>
 
       </div>
-
     </section>
 
     <!-- VENDEDORES -->
     <section class="seller-banner">
-
       <h2>¿Tenés algo para vender?</h2>
-
       <p>
         Publicá tus productos y encontrá compradores
         de una manera sencilla.
       </p>
-
       <a href="#publicar" class="primary-button">
         Empezar a publicar
       </a>
-
     </section>
 
     <!-- ENVÍOS -->
     <section class="shipping-section">
-
       <div class="section-heading">
         <h2>¿Necesitás enviar tu compra?</h2>
         <p>Consultá las opciones de envío de Correo Argentino.</p>
       </div>
 
-      <a
-        href="https://www.correoargentino.com.ar/MiCorreo/public/appwelcome"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="primary-button"
-      >
+      <a href="https://www.correoargentino.com.ar/MiCorreo/public/appwelcome"
+         target="_blank" rel="noopener noreferrer"
+         class="primary-button">
         Ir a MiCorreo – Correo Argentino
       </a>
-
     </section>
 
   </main>
 
   <!-- PIE DE PÁGINA -->
   <footer class="site-footer">
-
     <div class="footer-content">
 
       <a href="#inicio" class="logo">
@@ -617,20 +477,14 @@
       <p>Lo que buscás. Alguien lo tiene.</p>
 
       <div class="footer-links">
-
         <a href="#inicio">Inicio</a>
         <a href="#productos">Productos</a>
         <a href="#publicar">Publicar</a>
         <a href="#cuenta">Mi cuenta</a>
-
-        <a
-          href="https://www.correoargentino.com.ar/MiCorreo/public/appwelcome"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a href="https://www.correoargentino.com.ar/MiCorreo/public/appwelcome"
+           target="_blank" rel="noopener noreferrer">
           Correo Argentino
         </a>
-
       </div>
 
       <p class="copyright">
@@ -638,7 +492,6 @@
       </p>
 
     </div>
-
   </footer>
 
 </body>
