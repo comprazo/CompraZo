@@ -46,9 +46,17 @@ const vistaPreviaImportacion = $("vistaPreviaImportacion");
 const botonConfirmarImportacion = $("btnConfirmarImportacion");
 const estadoImportacion = $("estadoImportacion");
 
+// Buscador avanzado
+const formularioBuscar = $("formBuscar");
+const campoBuscar = $("buscar");
+const filtroCategoria = $("filtroCategoria");
+const filtroProvincia = $("filtroProvincia");
+const filtroLocalidad = $("filtroLocalidad");
+const botonLimpiarFiltros = $("limpiarFiltros");
+const botonVerTodos = $("verTodos");
+
 let usuarioLogueado = null;
 let productos = [];
-let categoriaSeleccionada = "Todas";
 let filasImportacion = [];
 
 // ============================================
@@ -92,13 +100,16 @@ function normalizarTexto(valor) {
 
 function obtenerValor(fila, nombres) {
   const claves = Object.keys(fila);
+
   for (const nombre of nombres) {
     const buscada = normalizarTexto(nombre);
     const clave = claves.find(k => normalizarTexto(k) === buscada);
+
     if (clave !== undefined && fila[clave] !== undefined) {
       return fila[clave];
     }
   }
+
   return "";
 }
 
@@ -112,6 +123,7 @@ function mostrarCuenta(usuario) {
   if (usuarioLogueado) {
     if (cuentaDesconectada) cuentaDesconectada.hidden = true;
     if (cuentaConectada) cuentaConectada.hidden = false;
+
     if (usuarioActual) {
       usuarioActual.textContent =
         "Sesión iniciada: " + (usuarioLogueado.email || "");
@@ -189,6 +201,7 @@ if (botonIngresar) {
         mensajeCuenta,
         "No se pudo iniciar sesión. Revisá tu correo y contraseña."
       );
+
       if (botonOlvideClave) botonOlvideClave.hidden = false;
       return;
     }
@@ -251,6 +264,7 @@ if (botonOlvideClave) {
 
 function mostrarRecuperacion() {
   if (!seccionRecuperar) return;
+
   seccionRecuperar.hidden = false;
   seccionRecuperar.scrollIntoView({ behavior: "smooth" });
 }
@@ -291,10 +305,17 @@ if (formularioNuevaClave) {
     mensaje(texto, "¡Contraseña actualizada correctamente!");
 
     formularioNuevaClave.reset();
+
     if (seccionRecuperar) seccionRecuperar.hidden = true;
 
     await clienteCompraZo.auth.signOut();
-    window.history.replaceState({}, document.title, window.location.pathname);
+
+    window.history.replaceState(
+      {},
+      document.title,
+      window.location.pathname
+    );
+
     mostrarCuenta(null);
   });
 }
@@ -310,6 +331,40 @@ clienteCompraZo.auth.onAuthStateChange((evento, session) => {
     mostrarRecuperacion();
   }
 });
+
+// ============================================
+// ACTUALIZAR PROVINCIAS DEL BUSCADOR
+// ============================================
+
+function actualizarProvincias() {
+  if (!filtroProvincia) return;
+
+  const provinciaAnterior = filtroProvincia.value;
+
+  const provincias = [
+    ...new Set(
+      productos
+        .map(producto => String(producto.province || "").trim())
+        .filter(Boolean)
+    )
+  ].sort((a, b) => a.localeCompare(b, "es"));
+
+  filtroProvincia.innerHTML =
+    '<option value="">Todas las provincias</option>';
+
+  provincias.forEach(provincia => {
+    const opcion = document.createElement("option");
+    opcion.value = provincia;
+    opcion.textContent = provincia;
+    filtroProvincia.appendChild(opcion);
+  });
+
+  const existe = provincias.some(
+    provincia => normalizarTexto(provincia) === normalizarTexto(provinciaAnterior)
+  );
+
+  filtroProvincia.value = existe ? provinciaAnterior : "";
+}
 
 // ============================================
 // CARGAR PRODUCTOS
@@ -330,44 +385,73 @@ async function cargarProductos() {
   }
 
   productos = data || [];
+
+  actualizarProvincias();
   mostrarProductos();
 }
 
 // ============================================
-// MOSTRAR PRODUCTOS
+// MOSTRAR Y FILTRAR PRODUCTOS
 // ============================================
 
-function mostrarProductos() {
-  if (!listaProductos) return;
+function obtenerProductosFiltrados() {
+  const texto = normalizarTexto(campoBuscar?.value || "");
+  const categoria = filtroCategoria?.value || "";
+  const provincia = filtroProvincia?.value || "";
+  const localidad = normalizarTexto(filtroLocalidad?.value || "");
 
-  const textoBusqueda =
-    $("buscar")?.value.trim().toLowerCase() || "";
-
-  const filtrados = productos.filter(producto => {
-    const coincideCategoria =
-      categoriaSeleccionada === "Todas" ||
-      producto.category === categoriaSeleccionada;
-
-    const textoProducto = [
+  return productos.filter(producto => {
+    const coincideTexto = !texto || normalizarTexto([
       producto.title,
       producto.description,
       producto.category,
       producto.province,
       producto.locality
-    ].join(" ").toLowerCase();
+    ].join(" ")).includes(texto);
 
-    return coincideCategoria &&
-      textoProducto.includes(textoBusqueda);
+    const coincideCategoria =
+      !categoria ||
+      normalizarTexto(producto.category) === normalizarTexto(categoria);
+
+    const coincideProvincia =
+      !provincia ||
+      normalizarTexto(producto.province) === normalizarTexto(provincia);
+
+    const coincideLocalidad =
+      !localidad ||
+      normalizarTexto(producto.locality).includes(localidad);
+
+    return (
+      coincideTexto &&
+      coincideCategoria &&
+      coincideProvincia &&
+      coincideLocalidad
+    );
   });
+}
+
+function mostrarProductos() {
+  if (!listaProductos) return;
+
+  const filtrados = obtenerProductosFiltrados();
 
   listaProductos.innerHTML = "";
 
   if (filtrados.length === 0) {
-    mensaje(mensajeVacio, "Todavía no hay productos para mostrar.");
+    mensaje(
+      mensajeVacio,
+      productos.length
+        ? "No encontramos productos con esos filtros."
+        : "Todavía no hay productos para mostrar."
+    );
+
     return;
   }
 
-  mensaje(mensajeVacio, "");
+  mensaje(
+    mensajeVacio,
+    `Encontramos ${filtrados.length} producto${filtrados.length === 1 ? "" : "s"}.`
+  );
 
   filtrados.forEach(producto => {
     const tarjeta = document.createElement("article");
@@ -392,15 +476,27 @@ function mostrarProductos() {
 
     tarjeta.innerHTML = `
       <div class="producto-imagen">${imagenHTML}</div>
+
       <div class="producto-info">
         <span class="producto-categoria">
           ${escaparHTML(producto.category)}
         </span>
+
         <h3>${escaparHTML(producto.title)}</h3>
-        <p class="producto-precio">${formatearPrecio(producto.price)}</p>
+
+        <p class="producto-precio">
+          ${formatearPrecio(producto.price)}
+        </p>
+
         <p>${escaparHTML(producto.condition)}</p>
-        <p>${escaparHTML(producto.locality)}, ${escaparHTML(producto.province)}</p>
+
+        <p>
+          ${escaparHTML(producto.locality)},
+          ${escaparHTML(producto.province)}
+        </p>
+
         <p>${escaparHTML(producto.description)}</p>
+
         ${
           enlaceWhatsApp
             ? `<a class="primary-button" href="${enlaceWhatsApp}" target="_blank" rel="noopener noreferrer">Contactar por WhatsApp</a>`
@@ -414,10 +510,8 @@ function mostrarProductos() {
 }
 
 // ============================================
-// BÚSQUEDA Y CATEGORÍAS
+// BUSCADOR AVANZADO
 // ============================================
-
-const formularioBuscar = $("formBuscar");
 
 if (formularioBuscar) {
   formularioBuscar.addEventListener("submit", evento => {
@@ -426,22 +520,61 @@ if (formularioBuscar) {
   });
 }
 
-const botonVerTodos = $("verTodos");
-
-if (botonVerTodos) {
-  botonVerTodos.addEventListener("click", () => {
-    categoriaSeleccionada = "Todas";
-    if ($("buscar")) $("buscar").value = "";
-    mostrarProductos();
-  });
+// Búsqueda en tiempo real
+if (campoBuscar) {
+  campoBuscar.addEventListener("input", mostrarProductos);
 }
 
+if (filtroCategoria) {
+  filtroCategoria.addEventListener("change", mostrarProductos);
+}
+
+if (filtroProvincia) {
+  filtroProvincia.addEventListener("change", mostrarProductos);
+}
+
+if (filtroLocalidad) {
+  filtroLocalidad.addEventListener("input", mostrarProductos);
+}
+
+// Limpiar filtros
+function limpiarFiltros() {
+  if (campoBuscar) campoBuscar.value = "";
+  if (filtroCategoria) filtroCategoria.value = "";
+  if (filtroProvincia) filtroProvincia.value = "";
+  if (filtroLocalidad) filtroLocalidad.value = "";
+
+  mostrarProductos();
+}
+
+if (botonLimpiarFiltros) {
+  botonLimpiarFiltros.addEventListener("click", limpiarFiltros);
+}
+
+// Ver todos
+if (botonVerTodos) {
+  botonVerTodos.addEventListener("click", limpiarFiltros);
+}
+
+// Categorías de la página
 document.addEventListener("click", evento => {
   const boton = evento.target.closest("[data-categoria]");
+
   if (!boton) return;
 
-  categoriaSeleccionada = boton.dataset.categoria;
+  const categoria = boton.dataset.categoria;
+
+  if (filtroCategoria) {
+    filtroCategoria.value = categoria;
+  }
+
+  if (campoBuscar) campoBuscar.value = "";
+
   mostrarProductos();
+
+  $("productos")?.scrollIntoView({
+    behavior: "smooth"
+  });
 });
 
 // ============================================
@@ -455,7 +588,11 @@ if (entradaFotos) {
     const archivos = Array.from(entradaFotos.files || []);
 
     if (archivos.length > 5) {
-      mensaje(estadoFormulario, "Podés seleccionar un máximo de 5 fotografías.");
+      mensaje(
+        estadoFormulario,
+        "Podés seleccionar un máximo de 5 fotografías."
+      );
+
       entradaFotos.value = "";
       return;
     }
@@ -464,6 +601,7 @@ if (entradaFotos) {
       if (!archivo.type.startsWith("image/")) return;
 
       const imagen = document.createElement("img");
+
       imagen.src = URL.createObjectURL(archivo);
       imagen.alt = "Vista previa";
       imagen.style.maxWidth = "110px";
@@ -552,7 +690,9 @@ async function subirFotografias(archivos) {
       });
 
     if (error) {
-      throw new Error("Error al subir una fotografía: " + error.message);
+      throw new Error(
+        "Error al subir una fotografía: " + error.message
+      );
     }
 
     const { data } = clienteCompraZo.storage
@@ -574,7 +714,10 @@ if (formularioPublicar) {
     evento.preventDefault();
 
     if (!usuarioLogueado) {
-      mensaje(estadoFormulario, "Primero tenés que iniciar sesión para publicar.");
+      mensaje(
+        estadoFormulario,
+        "Primero tenés que iniciar sesión para publicar."
+      );
       return;
     }
 
@@ -589,9 +732,14 @@ if (formularioPublicar) {
 
     const archivos = Array.from(entradaFotos?.files || []);
 
-    if (!titulo || !categoria || !condicion || !precio ||
-        !provincia || !localidad || !descripcion || !whatsapp) {
-      mensaje(estadoFormulario, "Completá todos los campos antes de publicar.");
+    if (
+      !titulo || !categoria || !condicion || !precio ||
+      !provincia || !localidad || !descripcion || !whatsapp
+    ) {
+      mensaje(
+        estadoFormulario,
+        "Completá todos los campos antes de publicar."
+      );
       return;
     }
 
@@ -601,11 +749,17 @@ if (formularioPublicar) {
     }
 
     if (archivos.length > 5) {
-      mensaje(estadoFormulario, "Podés publicar hasta 5 fotografías.");
+      mensaje(
+        estadoFormulario,
+        "Podés publicar hasta 5 fotografías."
+      );
       return;
     }
 
-    const boton = formularioPublicar.querySelector('button[type="submit"]');
+    const boton = formularioPublicar.querySelector(
+      'button[type="submit"]'
+    );
+
     if (boton) boton.disabled = true;
 
     try {
@@ -636,14 +790,24 @@ if (formularioPublicar) {
       if (error) throw error;
 
       formularioPublicar.reset();
+
       if (vistaFotos) vistaFotos.innerHTML = "";
 
-      mensaje(estadoFormulario, "¡Tu producto se publicó correctamente!");
+      mensaje(
+        estadoFormulario,
+        "¡Tu producto se publicó correctamente!"
+      );
+
       await cargarProductos();
 
     } catch (error) {
       console.error("Error al publicar:", error);
-      mensaje(estadoFormulario, "No se pudo publicar: " + error.message);
+
+      mensaje(
+        estadoFormulario,
+        "No se pudo publicar: " + error.message
+      );
+
     } finally {
       if (boton) boton.disabled = false;
     }
@@ -656,7 +820,10 @@ if (formularioPublicar) {
 
 function descargarPlantilla() {
   if (!window.XLSX) {
-    mensaje(estadoImportacion, "No se cargó Excel. Revisá el script XLSX del HTML.");
+    mensaje(
+      estadoImportacion,
+      "No se cargó Excel. Revisá el script XLSX del HTML."
+    );
     return;
   }
 
@@ -692,11 +859,20 @@ function descargarPlantilla() {
     ""
   ]];
 
-  const hoja = XLSX.utils.aoa_to_sheet([...encabezados, ...ejemplo]);
+  const hoja = XLSX.utils.aoa_to_sheet([
+    ...encabezados,
+    ...ejemplo
+  ]);
+
   hoja["!cols"] = encabezados[0].map(() => ({ wch: 20 }));
 
   const libro = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(libro, hoja, "Productos");
+
+  XLSX.utils.book_append_sheet(
+    libro,
+    hoja,
+    "Productos"
+  );
 
   XLSX.writeFile(libro, "Plantilla_CompraZo.xlsx");
 
@@ -716,6 +892,7 @@ function obtenerArchivosImagen() {
 
 function buscarImagenPorNombre(nombre, archivos) {
   const buscado = String(nombre || "").trim().toLowerCase();
+
   if (!buscado) return null;
 
   return archivos.find(archivo =>
@@ -741,17 +918,28 @@ function prepararFilaImportacion(fila, numero, archivos) {
   ])).trim();
 
   const precio = Number(
-    precioTexto.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, "")
+    precioTexto
+      .replace(/\./g, "")
+      .replace(",", ".")
+      .replace(/[^\d.-]/g, "")
   );
 
-  const provincia = String(obtenerValor(fila, ["Provincia"])).trim();
-  const localidad = String(obtenerValor(fila, ["Localidad", "Ciudad"])).trim();
+  const provincia = String(
+    obtenerValor(fila, ["Provincia"])
+  ).trim();
+
+  const localidad = String(
+    obtenerValor(fila, ["Localidad", "Ciudad"])
+  ).trim();
+
   const descripcion = String(obtenerValor(fila, [
     "Descripción", "Descripcion", "Detalle"
   ])).trim();
 
   const whatsapp = normalizarWhatsApp(
-    obtenerValor(fila, ["WhatsApp", "Whatsapp", "Teléfono", "Telefono"])
+    obtenerValor(fila, [
+      "WhatsApp", "Whatsapp", "Teléfono", "Telefono"
+    ])
   );
 
   const errores = [];
@@ -759,7 +947,9 @@ function prepararFilaImportacion(fila, numero, archivos) {
   if (!titulo) errores.push("Falta el nombre del producto");
   if (!categoria) errores.push("Falta la categoría");
   if (!condicion) errores.push("Falta el estado");
-  if (!Number.isFinite(precio) || precio <= 0) errores.push("Precio inválido");
+  if (!Number.isFinite(precio) || precio <= 0) {
+    errores.push("Precio inválido");
+  }
   if (!provincia) errores.push("Falta la provincia");
   if (!localidad) errores.push("Falta la localidad");
   if (!descripcion) errores.push("Falta la descripción");
@@ -778,14 +968,24 @@ function prepararFilaImportacion(fila, numero, archivos) {
     if (!referencia) continue;
 
     if (/^https?:\/\//i.test(referencia)) {
-      imagenes.push({ tipo: "url", valor: referencia });
+      imagenes.push({
+        tipo: "url",
+        valor: referencia
+      });
+
       continue;
     }
 
-    const archivo = buscarImagenPorNombre(referencia, archivos);
+    const archivo = buscarImagenPorNombre(
+      referencia,
+      archivos
+    );
 
     if (archivo) {
-      imagenes.push({ tipo: "archivo", valor: archivo });
+      imagenes.push({
+        tipo: "archivo",
+        valor: archivo
+      });
     } else {
       errores.push("No se encontró la foto: " + referencia);
     }
@@ -810,17 +1010,25 @@ function prepararFilaImportacion(fila, numero, archivos) {
 
 async function leerPlanilla() {
   if (!window.XLSX) {
-    throw new Error("No se cargó la biblioteca Excel. Revisá el HTML.");
+    throw new Error(
+      "No se cargó la biblioteca Excel. Revisá el HTML."
+    );
   }
 
   const archivo = archivoPlanilla?.files?.[0];
 
   if (!archivo) {
-    throw new Error("Primero seleccioná un archivo Excel o CSV.");
+    throw new Error(
+      "Primero seleccioná un archivo Excel o CSV."
+    );
   }
 
   const datos = await archivo.arrayBuffer();
-  const libro = XLSX.read(datos, { type: "array" });
+
+  const libro = XLSX.read(datos, {
+    type: "array"
+  });
+
   const primeraHoja = libro.Sheets[libro.SheetNames[0]];
 
   const filas = XLSX.utils.sheet_to_json(primeraHoja, {
@@ -829,23 +1037,34 @@ async function leerPlanilla() {
   });
 
   if (!filas.length) {
-    throw new Error("La planilla no tiene productos para importar.");
+    throw new Error(
+      "La planilla no tiene productos para importar."
+    );
   }
 
   const archivos = obtenerArchivosImagen();
 
   filasImportacion = filas
     .map((fila, indice) =>
-      prepararFilaImportacion(fila, indice + 2, archivos)
+      prepararFilaImportacion(
+        fila,
+        indice + 2,
+        archivos
+      )
     )
     .filter(item => {
       const producto = item.producto;
-      return producto.title || producto.category || producto.price ||
+
+      return producto.title ||
+        producto.category ||
+        producto.price ||
         producto.description;
     });
 
   if (!filasImportacion.length) {
-    throw new Error("No encontré filas con productos en la planilla.");
+    throw new Error(
+      "No encontré filas con productos en la planilla."
+    );
   }
 
   mostrarVistaPreviaImportacion();
@@ -854,8 +1073,13 @@ async function leerPlanilla() {
 function mostrarVistaPreviaImportacion() {
   if (!vistaPreviaImportacion) return;
 
-  const validos = filasImportacion.filter(f => f.errores.length === 0);
-  const invalidos = filasImportacion.filter(f => f.errores.length > 0);
+  const validos = filasImportacion.filter(
+    f => f.errores.length === 0
+  );
+
+  const invalidos = filasImportacion.filter(
+    f => f.errores.length > 0
+  );
 
   vistaPreviaImportacion.innerHTML = `
     <div class="importacion-resumen">
@@ -863,6 +1087,7 @@ function mostrarVistaPreviaImportacion() {
       <strong>${validos.length}</strong> listos para importar.
       <strong>${invalidos.length}</strong> con errores.
     </div>
+
     <div class="importacion-tabla-contenedor">
       <table class="importacion-tabla">
         <thead>
@@ -874,13 +1099,24 @@ function mostrarVistaPreviaImportacion() {
             <th>Resultado</th>
           </tr>
         </thead>
+
         <tbody>
           ${filasImportacion.map(item => `
             <tr>
               <td>${item.numero}</td>
-              <td>${escaparHTML(item.producto.title || "Sin nombre")}</td>
-              <td>${formatearPrecio(item.producto.price)}</td>
-              <td>${item.producto.imagenes.length}</td>
+
+              <td>
+                ${escaparHTML(item.producto.title || "Sin nombre")}
+              </td>
+
+              <td>
+                ${formatearPrecio(item.producto.price)}
+              </td>
+
+              <td>
+                ${item.producto.imagenes.length}
+              </td>
+
               <td>
                 ${
                   item.errores.length
@@ -911,14 +1147,26 @@ if (botonPrevisualizar) {
   botonPrevisualizar.addEventListener("click", async () => {
     try {
       botonPrevisualizar.disabled = true;
-      mensaje(estadoImportacion, "Leyendo planilla...");
+
+      mensaje(
+        estadoImportacion,
+        "Leyendo planilla..."
+      );
+
       await leerPlanilla();
+
     } catch (error) {
       console.error(error);
-      mensaje(estadoImportacion, error.message);
+
+      mensaje(
+        estadoImportacion,
+        error.message
+      );
+
       if (botonConfirmarImportacion) {
         botonConfirmarImportacion.disabled = true;
       }
+
     } finally {
       botonPrevisualizar.disabled = false;
     }
@@ -950,7 +1198,12 @@ async function subirImagenImportada(imagen, indice) {
     });
 
   if (error) {
-    throw new Error("No se pudo subir " + imagen.valor.name + ": " + error.message);
+    throw new Error(
+      "No se pudo subir " +
+      imagen.valor.name +
+      ": " +
+      error.message
+    );
   }
 
   const { data } = clienteCompraZo.storage
@@ -962,14 +1215,22 @@ async function subirImagenImportada(imagen, indice) {
 
 async function importarProductos() {
   if (!usuarioLogueado) {
-    mensaje(estadoImportacion, "Tenés que iniciar sesión para importar productos.");
+    mensaje(
+      estadoImportacion,
+      "Tenés que iniciar sesión para importar productos."
+    );
     return;
   }
 
-  const validos = filasImportacion.filter(f => f.errores.length === 0);
+  const validos = filasImportacion.filter(
+    f => f.errores.length === 0
+  );
 
   if (!validos.length) {
-    mensaje(estadoImportacion, "No hay productos válidos para importar.");
+    mensaje(
+      estadoImportacion,
+      "No hay productos válidos para importar."
+    );
     return;
   }
 
@@ -997,9 +1258,16 @@ async function importarProductos() {
 
       const enlaces = [];
 
-      for (let i = 0; i < item.producto.imagenes.length; i++) {
+      for (
+        let i = 0;
+        i < item.producto.imagenes.length;
+        i++
+      ) {
         enlaces.push(
-          await subirImagenImportada(item.producto.imagenes[i], i)
+          await subirImagenImportada(
+            item.producto.imagenes[i],
+            i
+          )
         );
       }
 
@@ -1026,17 +1294,26 @@ async function importarProductos() {
       publicados++;
 
     } catch (error) {
-      console.error("Error en fila " + item.numero, error);
-      fallidos.push(`Fila ${item.numero}: ${error.message}`);
+      console.error(
+        "Error en fila " + item.numero,
+        error
+      );
+
+      fallidos.push(
+        `Fila ${item.numero}: ${error.message}`
+      );
     }
   }
 
   await cargarProductos();
 
-  let resumen = `Importación terminada. Publicados: ${publicados}.`;
+  let resumen =
+    `Importación terminada. Publicados: ${publicados}.`;
 
   if (fallidos.length) {
-    resumen += ` Errores: ${fallidos.length}. ` + fallidos.join(" | ");
+    resumen +=
+      ` Errores: ${fallidos.length}. ` +
+      fallidos.join(" | ");
   }
 
   mensaje(estadoImportacion, resumen);
@@ -1047,7 +1324,10 @@ async function importarProductos() {
 }
 
 if (botonConfirmarImportacion) {
-  botonConfirmarImportacion.addEventListener("click", importarProductos);
+  botonConfirmarImportacion.addEventListener(
+    "click",
+    importarProductos
+  );
 }
 
 // ============================================
@@ -1056,19 +1336,34 @@ if (botonConfirmarImportacion) {
 
 async function iniciarCompraZo() {
   try {
-    const { data, error } = await clienteCompraZo.auth.getSession();
+    const { data, error } =
+      await clienteCompraZo.auth.getSession();
 
-    if (error) console.error("Error de sesión:", error.message);
+    if (error) {
+      console.error(
+        "Error de sesión:",
+        error.message
+      );
+    }
 
     mostrarCuenta(data?.session?.user || null);
+
     await cargarProductos();
 
-    console.log("CompraZo iniciado correctamente.");
+    console.log(
+      "CompraZo iniciado correctamente."
+    );
+
   } catch (error) {
-    console.error("Error al iniciar CompraZo:", error);
+    console.error(
+      "Error al iniciar CompraZo:",
+      error
+    );
   }
 }
 
 iniciarCompraZo();
 
-console.log("CompraZo: aplicación cargada.");
+console.log(
+  "CompraZo: aplicación cargada."
+);
