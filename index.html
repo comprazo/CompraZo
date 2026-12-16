@@ -4,247 +4,642 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#103d32">
-  <meta name="description" content="CompraZo: encontrá productos, descubrí ofertas y publicá lo que querés vender.">
+  <meta name="theme-color" content="#123d2b">
+
   <title>CompraZo | Lo que buscás. Alguien lo tiene.</title>
+  <meta name="description" content="CompraZo: encontrá productos nuevos y usados, publicá gratis y contactá directamente con vendedores.">
+
   <link rel="stylesheet" href="styles.css">
 
+  <!-- Excel y CSV -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+
+  <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
   <script src="app.js" defer></script>
 </head>
+
 <body>
 
-<header class="header">
-  <a class="logo" href="#">Compra<span>Zo</span></a>
-  <nav>
-    <a href="#categorias">Categorías</a>
-    <a href="#productos">Productos</a>
-    <a href="#cuenta">Mi cuenta</a>
-    <a href="#publicar" class="nav-button">+ Publicar gratis</a>
-  </nav>
-</header>
+  <!-- ENCABEZADO -->
+  <header class="site-header">
+    <div class="header-container">
 
-<section class="hero">
-  <div class="hero-content">
-    <span class="eyebrow">EL MERCADO ESTÁ ACÁ</span>
-    <h1>Lo que buscás.<br><span>Alguien lo tiene.</span></h1>
-    <p>Descubrí oportunidades, encontrá productos y conectá directamente con vendedores.</p>
+      <a href="#inicio" class="logo" aria-label="CompraZo - Inicio">
+        <span>Compra</span><strong>Zo</strong>
+      </a>
 
-    <form class="search-box" id="formBuscar">
-      <input id="buscar" type="search" placeholder="¿Qué estás buscando?" aria-label="Buscar productos">
-      <button type="submit">Buscar</button>
-    </form>
-  </div>
-  <div class="hero-art" aria-hidden="true">🛍️</div>
-</section>
+      <nav aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#categorias">Categorías</a>
+        <a href="#productos">Productos</a>
+        <a href="#publicar">Publicar</a>
+        <a href="#cuenta">Mi cuenta</a>
+        <a href="https://www.correoargentino.com.ar/MiCorreo/public/appwelcome"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="enlace-correo">
+          Envíos Correo Argentino
+        </a>
+      </nav>
 
-<main>
-
-  <section id="cuenta" class="section">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow dark">COMPRAZO</span>
-        <h2>Tu cuenta</h2>
-        <p class="section-description">Registrate o ingresá para publicar tus productos.</p>
-      </div>
     </div>
+  </header>
 
-    <div class="publish-form">
-      <div id="cuentaDesconectada">
-        <div class="form-grid">
-          <label class="field full">
-            Correo electrónico
-            <input id="emailCuenta" type="email" placeholder="tucorreo@email.com" autocomplete="email">
-          </label>
+  <main>
 
-          <label class="field full">
-            Contraseña
-            <input id="passwordCuenta" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
-          </label>
+    <!-- PORTADA -->
+    <section id="inicio" class="hero">
+      <div class="hero-content">
+
+        <span class="hero-tag">COMPRA Y VENTA ONLINE</span>
+
+        <h1>
+          Lo que buscás.
+          <span>Alguien lo tiene.</span>
+        </h1>
+
+        <p>
+          Encontrá oportunidades, descubrí productos
+          y vendé lo que ya no necesitás.
+        </p>
+
+        <a href="#productos" class="primary-button">
+          Explorar productos
+        </a>
+
+      </div>
+    </section>
+
+    <!-- BUSCADOR -->
+    <section class="search-section">
+
+      <form id="formBuscar" class="search-form">
+
+        <input
+          type="search"
+          id="buscar"
+          placeholder="¿Qué estás buscando?"
+          aria-label="Buscar productos"
+        >
+
+        <button type="submit" class="primary-button">
+          Buscar
+        </button>
+
+      </form>
+
+    </section>
+
+    <!-- CUENTA -->
+    <section id="cuenta" class="account-section">
+
+      <div class="section-heading">
+        <h2>Mi cuenta</h2>
+        <p>Ingresá o creá tu cuenta para comenzar a publicar.</p>
+      </div>
+
+      <div id="cuentaDesconectada" class="account-card">
+
+        <label for="emailCuenta">Correo electrónico</label>
+
+        <input
+          type="email"
+          id="emailCuenta"
+          placeholder="tuemail@ejemplo.com"
+          autocomplete="email"
+        >
+
+        <label for="passwordCuenta">Contraseña</label>
+
+        <input
+          type="password"
+          id="passwordCuenta"
+          placeholder="Tu contraseña"
+          autocomplete="current-password"
+        >
+
+        <div class="form-actions">
+
+          <button
+            class="primary-button"
+            id="btnIngresar"
+            type="button"
+          >
+            Iniciar sesión
+          </button>
+
+          <button
+            class="secondary-button"
+            id="btnRegistrar"
+            type="button"
+          >
+            Crear cuenta
+          </button>
+
+          <button
+            type="button"
+            id="btnOlvideClave"
+            class="secondary-button"
+            hidden
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
+
+        </div>
+
+      </div>
+
+      <div id="cuentaConectada" hidden>
+
+        <p id="usuarioActual"></p>
+
+        <button type="button" id="btnSalir">
+          Cerrar sesión
+        </button>
+
+      </div>
+
+      <p id="mensajeCuenta" aria-live="polite"></p>
+
+    </section>
+
+    <!-- RECUPERAR CONTRASEÑA -->
+    <section id="recuperarCuenta" hidden>
+
+      <h2>Recuperar contraseña</h2>
+
+      <p>
+        Ingresá tu nueva contraseña para volver a tu cuenta de CompraZo.
+      </p>
+
+      <form id="formNuevaClave">
+
+        <label for="nuevaClave">Nueva contraseña</label>
+
+        <input
+          type="password"
+          id="nuevaClave"
+          minlength="6"
+          required
+          placeholder="Mínimo 6 caracteres"
+        >
+
+        <label for="confirmarClave">Confirmar contraseña</label>
+
+        <input
+          type="password"
+          id="confirmarClave"
+          minlength="6"
+          required
+          placeholder="Repetí la contraseña"
+        >
+
+        <button type="submit" class="primary-button">
+          Guardar nueva contraseña
+        </button>
+
+        <p id="mensajeNuevaClave" aria-live="polite"></p>
+
+      </form>
+
+    </section>
+
+    <!-- CATEGORÍAS -->
+    <section id="categorias" class="categories-section">
+
+      <div class="section-heading">
+        <h2>Explorá por categorías</h2>
+        <p>Encontrá rápidamente lo que necesitás.</p>
+      </div>
+
+      <div class="categories-grid">
+
+        <button type="button" data-categoria="Electrónica" class="category-card">
+          <span>📱</span>
+          <strong>Electrónica</strong>
+        </button>
+
+        <button type="button" data-categoria="Hogar" class="category-card">
+          <span>🏠</span>
+          <strong>Hogar</strong>
+        </button>
+
+        <button type="button" data-categoria="Vehículos" class="category-card">
+          <span>🚗</span>
+          <strong>Vehículos</strong>
+        </button>
+
+        <button type="button" data-categoria="Deportes" class="category-card">
+          <span>⚽</span>
+          <strong>Deportes</strong>
+        </button>
+
+        <button type="button" data-categoria="Moda" class="category-card">
+          <span>👕</span>
+          <strong>Moda</strong>
+        </button>
+
+        <button type="button" data-categoria="Herramientas" class="category-card">
+          <span>🔧</span>
+          <strong>Herramientas</strong>
+        </button>
+
+        <button type="button" data-categoria="Inmuebles" class="category-card">
+          <span>🏡</span>
+          <strong>Inmuebles</strong>
+        </button>
+
+        <button type="button" data-categoria="Otros" class="category-card">
+          <span>📦</span>
+          <strong>Otros</strong>
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- PUBLICIDAD -->
+    <section class="advertising-section">
+
+      <div class="advertising-box">
+
+        <span>ESPACIO PUBLICITARIO</span>
+
+        <h2>Tu negocio puede estar acá</h2>
+
+        <p>
+          Próximamente, publicidad y promociones
+          de comercios y emprendimientos.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- PRODUCTOS -->
+    <section id="productos" class="products-section">
+
+      <div class="section-heading">
+        <h2>Productos publicados</h2>
+        <p>Descubrí lo que otros tienen para ofrecer.</p>
+      </div>
+
+      <button
+        type="button"
+        id="verTodos"
+        class="secondary-button"
+      >
+        Ver todos los productos
+      </button>
+
+      <p id="mensajeVacio" aria-live="polite"></p>
+
+      <div id="listaProductos" class="products-grid"></div>
+
+    </section>
+
+    <!-- PUBLICAR PRODUCTO -->
+    <section id="publicar" class="publish-section">
+
+      <div class="section-heading">
+        <h2>Publicá tu producto</h2>
+        <p>Mostrá lo que vendés y conectá con compradores.</p>
+      </div>
+
+      <div class="publish-card">
+
+        <form id="formPublicar">
+
+          <div class="form-group">
+
+            <label for="nombre">Nombre del producto</label>
+
+            <input
+              type="text"
+              id="nombre"
+              required
+              placeholder="Ejemplo: Bicicleta rodado 29"
+            >
+
+          </div>
+
+          <div class="form-row">
+
+            <div class="form-group">
+
+              <label for="categoria">Categoría</label>
+
+              <select id="categoria" required>
+                <option value="">Seleccionar categoría</option>
+                <option value="Electrónica">Electrónica</option>
+                <option value="Hogar">Hogar</option>
+                <option value="Vehículos">Vehículos</option>
+                <option value="Deportes">Deportes</option>
+                <option value="Moda">Moda</option>
+                <option value="Herramientas">Herramientas</option>
+                <option value="Inmuebles">Inmuebles</option>
+                <option value="Otros">Otros</option>
+              </select>
+
+            </div>
+
+            <div class="form-group">
+
+              <label for="estado">Estado</label>
+
+              <select id="estado" required>
+                <option value="">Seleccionar estado</option>
+                <option value="Nuevo">Nuevo</option>
+                <option value="Usado">Usado</option>
+              </select>
+
+            </div>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="precio">Precio en pesos argentinos</label>
+
+            <input
+              type="number"
+              id="precio"
+              min="1"
+              required
+              placeholder="Ejemplo: 85000"
+            >
+
+          </div>
+
+          <div class="form-row">
+
+            <div class="form-group">
+
+              <label for="provincia">Provincia</label>
+
+              <input
+                type="text"
+                id="provincia"
+                required
+                placeholder="Ejemplo: Santa Fe"
+              >
+
+            </div>
+
+            <div class="form-group">
+
+              <label for="localidad">Localidad</label>
+
+              <input
+                type="text"
+                id="localidad"
+                required
+                placeholder="Ejemplo: Laguna Paiva"
+              >
+
+            </div>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="descripcion">Descripción</label>
+
+            <textarea
+              id="descripcion"
+              rows="5"
+              required
+              placeholder="Contá los detalles del producto..."
+            ></textarea>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="fotos">Fotografías (máximo 5)</label>
+
+            <input
+              type="file"
+              id="fotos"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+            >
+
+            <div id="vistaFotos" class="photo-preview"></div>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="whatsapp">WhatsApp de contacto</label>
+
+            <input
+              type="tel"
+              id="whatsapp"
+              required
+              placeholder="Ejemplo: 549342..."
+            >
+
+          </div>
+
+          <div class="form-actions">
+
+            <button type="submit" class="primary-button">
+              Publicar producto
+            </button>
+
+          </div>
+
+          <p id="estadoFormulario" aria-live="polite"></p>
+
+        </form>
+
+      </div>
+
+      <!-- IMPORTACIÓN MASIVA -->
+      <div class="publish-card import-card">
+
+        <div class="section-heading">
+          <h2>📊 Publicación masiva</h2>
+          <p>Publicá muchos productos juntos usando Excel o Google Sheets.</p>
+        </div>
+
+        <div class="import-instructions">
+
+          <h3>¿Cómo funciona?</h3>
+
+          <ol>
+            <li>Descargá la plantilla de CompraZo.</li>
+            <li>Completá una fila por cada producto.</li>
+            <li>Agregá los nombres de las fotos en las columnas correspondientes.</li>
+            <li>Seleccioná la planilla y las fotografías desde tu computadora.</li>
+            <li>Revisá la vista previa y confirmá la importación.</li>
+          </ol>
+
+          <p>
+            También podés descargar tu Google Sheets como Excel o CSV.
+            Se aceptan archivos XLSX y CSV.
+          </p>
+
         </div>
 
         <div class="form-actions">
-          <button class="primary-button" id="btnIngresar" type="button">Iniciar sesión</button>
-          <button class="secondary-button" id="btnRegistrar" type="button">Crear cuenta</button>
-          
+
+          <button
+            type="button"
+            id="btnDescargarPlantilla"
+            class="secondary-button"
+          >
+            📥 Descargar plantilla Excel
+          </button>
+
         </div>
-        <button type="button" id="btnOlvideClave" class="secondary-button" hidden>
-          ¿Olvidaste tu contraseña?
-        </button>
+
+        <div class="form-group">
+
+          <label for="archivoPlanilla">
+            1. Seleccionar planilla Excel o CSV
+          </label>
+
+          <input
+            type="file"
+            id="archivoPlanilla"
+            accept=".xlsx,.xls,.csv"
+          >
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="archivosImportacion">
+            2. Seleccionar fotografías (opcional)
+          </label>
+
+          <input
+            type="file"
+            id="archivosImportacion"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+          >
+
+          <small>
+            Los nombres de los archivos deben coincidir
+            con los indicados en la planilla.
+          </small>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            id="btnPrevisualizarImportacion"
+            class="primary-button"
+          >
+            Revisar productos
+          </button>
+
+        </div>
+
+        <div
+          id="vistaPreviaImportacion"
+          class="import-preview"
+          aria-live="polite"
+        ></div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            id="btnConfirmarImportacion"
+            class="primary-button"
+            disabled
+          >
+            Confirmar y publicar productos
+          </button>
+
+        </div>
+
+        <p id="estadoImportacion" aria-live="polite"></p>
+
       </div>
-          <div id="cuentaConectada" hidden>
-        <h3>¡Bienvenido a CompraZo!</h3>
-        <p id="usuarioActual"></p>
-        <button class="secondary-button" id="btnSalir" type="button">Cerrar sesión</button>
-      </div>
 
-      <p id="mensajeCuenta" class="form-message" role="status"></p>
-    </div>
-  </section>
+    </section>
 
-<section id="recuperarCuenta" hidden>
-  <h2>Recuperar contraseña</h2>
-  <p>Ingresá tu nueva contraseña para volver a tu cuenta de CompraZo.</p>
+    <!-- VENDEDORES -->
+    <section class="seller-banner">
 
-  <form id="formNuevaClave">
-    <label for="nuevaClave">Nueva contraseña</label>
-    <input
-      type="password"
-      id="nuevaClave"
-      minlength="6"
-      required
-      placeholder="Mínimo 6 caracteres"
-    >
-
-    <label for="confirmarClave">Confirmar contraseña</label>
-    <input
-      type="password"
-      id="confirmarClave"
-      minlength="6"
-      required
-      placeholder="Repetí la contraseña"
-    >
-
-    <button type="submit" class="primary-button">
-      Guardar nueva contraseña
-    </button>
-    <p id="mensajeNuevaClave"></p>
-  </form>
-</section>
-
-  <section id="categorias" class="section">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow dark">DESCUBRÍ</span>
-        <h2>Explorá categorías</h2>
-      </div>
-    </div>
-
-    <div class="categories">
-      <button class="category" data-category="Tecnología"><span>📱</span> Tecnología</button>
-      <button class="category" data-category="Vehículos"><span>🚗</span> Vehículos</button>
-      <button class="category" data-category="Hogar"><span>🏠</span> Hogar</button>
-      <button class="category" data-category="Indumentaria"><span>👕</span> Indumentaria</button>
-      <button class="category" data-category="Herramientas"><span>🔧</span> Herramientas</button>
-      <button class="category" data-category="Entretenimiento"><span>🎮</span> Entretenimiento</button>
-      <button class="category" data-category="Deportes"><span>⚽</span> Deportes</button>
-      <button class="category" data-category="Otros"><span>📦</span> Otros</button>
-    </div>
-  </section>
-
-  <section id="productos" class="section">
-    <div class="section-heading products-heading">
-      <div>
-        <span class="eyebrow dark">OPORTUNIDADES</span>
-        <h2>Productos publicados</h2>
-      </div>
-      <button id="verTodos" class="text-button" type="button">Ver todos</button>
-    </div>
-
-    <p id="mensajeVacio" class="empty-message">Todavía no hay publicaciones. ¡Sé el primero en publicar!</p>
-    <div id="listaProductos" class="products-grid"></div>
-  </section>
-
-  <section class="seller-banner">
-    <div>
-      <span class="eyebrow">TU OPORTUNIDAD</span>
       <h2>¿Tenés algo para vender?</h2>
-      <p>Publicá gratis y conectá con personas interesadas en tus productos.</p>
+
+      <p>
+        Publicá tus productos y encontrá compradores
+        de una manera sencilla.
+      </p>
+
+      <a href="#publicar" class="primary-button">
+        Empezar a publicar
+      </a>
+
+    </section>
+
+    <!-- ENVÍOS -->
+    <section class="shipping-section">
+
+      <div class="section-heading">
+        <h2>¿Necesitás enviar tu compra?</h2>
+        <p>Consultá las opciones de envío de Correo Argentino.</p>
+      </div>
+
+      <a
+        href="https://www.correoargentino.com.ar/MiCorreo/public/appwelcome"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="primary-button"
+      >
+        Ir a MiCorreo – Correo Argentino
+      </a>
+
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="site-footer">
+
+    <div class="footer-content">
+
+      <a href="#inicio" class="logo">
+        <span>Compra</span><strong>Zo</strong>
+      </a>
+
+      <p>Lo que buscás. Alguien lo tiene.</p>
+
+      <div class="footer-links">
+
+        <a href="#inicio">Inicio</a>
+        <a href="#productos">Productos</a>
+        <a href="#publicar">Publicar</a>
+        <a href="#cuenta">Mi cuenta</a>
+
+        <a
+          href="https://www.correoargentino.com.ar/MiCorreo/public/appwelcome"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Correo Argentino
+        </a>
+
+      </div>
+
+      <p class="copyright">
+        © 2026 CompraZo. Todos los derechos reservados.
+      </p>
+
     </div>
-    <a href="#publicar" class="banner-button">Publicar producto</a>
-  </section>
 
-  <section id="publicar" class="section publish-section">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow dark">VENDE EN COMPRAZO</span>
-        <h2>Publicá tu producto</h2>
-        <p class="section-description">Completá los datos y prepará tu publicación.</p>
-      </div>
-    </div>
-
-    <form id="formPublicar" class="publish-form">
-      <div class="form-grid">
-        <label class="field full">
-          Nombre del producto *
-          <input id="nombre" type="text" maxlength="80" placeholder="Ej.: Notebook Lenovo" required>
-        </label>
-
-        <label class="field">
-          Categoría *
-          <select id="categoria" required>
-            <option value="">Seleccionar categoría</option>
-            <option>Tecnología</option>
-            <option>Vehículos</option>
-            <option>Hogar</option>
-            <option>Indumentaria</option>
-            <option>Herramientas</option>
-            <option>Entretenimiento</option>
-            <option>Deportes</option>
-            <option>Otros</option>
-          </select>
-        </label>
-
-        <label class="field">
-          Estado *
-          <select id="estado" required>
-            <option value="">Seleccionar estado</option>
-            <option>Nuevo</option>
-            <option>Usado</option>
-          </select>
-        </label>
-
-        <label class="field">
-          Precio en pesos *
-          <input id="precio" type="number" min="0" step="1" placeholder="Ej.: 150000" required>
-        </label>
-
-        <label class="field">
-          Provincia *
-          <input id="provincia" type="text" maxlength="60" placeholder="Ej.: Santa Fe" required>
-        </label>
-
-        <label class="field full">
-          Localidad *
-          <input id="localidad" type="text" maxlength="60" placeholder="Ej.: Laguna Paiva" required>
-        </label>
-
-        <label class="field full">
-          Descripción *
-          <textarea id="descripcion" rows="4" maxlength="1000" placeholder="Contá los detalles del producto..." required></textarea>
-        </label>
-
-        <label class="field full">
-          Fotos del producto (máximo 5)
-          <input id="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-          <small>Elegí fotos claras. Se optimizan para ocupar menos espacio.</small>
-        </label>
-
-        <div id="vistaFotos" class="photo-preview full"></div>
-
-        <label class="field full">
-          WhatsApp de contacto *
-          <input id="whatsapp" type="tel" placeholder="Ej.: 5493421234567" required>
-          <small>Ingresá el código de país y área, sin +, espacios ni guiones.</small>
-        </label>
-      </div>
-
-      <div class="form-actions">
-        <button class="primary-button" type="submit">Publicar producto</button>
-        <button class="secondary-button" type="reset">Limpiar formulario</button>
-      </div>
-
-      <p id="estadoFormulario" class="form-message" role="status"></p>
-    </form>
-  </section>
-</main>
-
-<footer>
-  <a class="logo footer-logo" href="#">Compra<span>Zo</span></a>
-  <p>Lo que buscás. Alguien lo tiene.</p>
-  <p class="footer-small">© 2026 CompraZo. Proyecto en desarrollo.</p>
-</footer>
+  </footer>
 
 </body>
 </html>

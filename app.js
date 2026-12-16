@@ -3,63 +3,70 @@
 // COMPRAZO - APLICACIÓN PRINCIPAL
 // ============================================
 
-console.log("ESTOY EJECUTANDO EL NUEVO APP.JS");
+console.log("COMPRAZO: APP.JS ACTUALIZADO");
 
 const clienteCompraZo = window.supabaseClient;
 
 if (!clienteCompraZo) {
-  console.error("No se encontró la conexión con Supabase.");
-  alert("Error de conexión. Revisá supabase-config.js.");
+  alert("No se encontró Supabase. Revisá supabase-config.js.");
   throw new Error("Supabase no está configurado.");
 }
 
 // ============================================
-// ELEMENTOS DE LA PÁGINA
+// ELEMENTOS
 // ============================================
 
-const formularioPublicar = document.getElementById("formPublicar");
-const entradaFotos = document.getElementById("fotos");
-const vistaFotos = document.getElementById("vistaFotos");
-const listaProductos = document.getElementById("listaProductos");
-const mensajeVacio = document.getElementById("mensajeVacio");
-const estadoFormulario = document.getElementById("estadoFormulario");
+const $ = id => document.getElementById(id);
 
-const cuentaDesconectada = document.getElementById("cuentaDesconectada");
-const cuentaConectada = document.getElementById("cuentaConectada");
-const usuarioActual = document.getElementById("usuarioActual");
-const mensajeCuenta = document.getElementById("mensajeCuenta");
+const formularioPublicar = $("formPublicar");
+const entradaFotos = $("fotos");
+const vistaFotos = $("vistaFotos");
+const listaProductos = $("listaProductos");
+const mensajeVacio = $("mensajeVacio");
+const estadoFormulario = $("estadoFormulario");
 
-const botonIngresar = document.getElementById("btnIngresar");
-const botonRegistrar = document.getElementById("btnRegistrar");
-const botonSalir = document.getElementById("btnSalir");
-const botonOlvideClave = document.getElementById("btnOlvideClave");
+const cuentaDesconectada = $("cuentaDesconectada");
+const cuentaConectada = $("cuentaConectada");
+const usuarioActual = $("usuarioActual");
+const mensajeCuenta = $("mensajeCuenta");
+
+const botonIngresar = $("btnIngresar");
+const botonRegistrar = $("btnRegistrar");
+const botonSalir = $("btnSalir");
+const botonOlvideClave = $("btnOlvideClave");
+
+const seccionRecuperar = $("recuperarCuenta");
+const formularioNuevaClave = $("formNuevaClave");
+
+const botonPlantilla = $("btnDescargarPlantilla");
+const archivoPlanilla = $("archivoPlanilla");
+const archivosImportacion = $("archivosImportacion");
+const botonPrevisualizar = $("btnPrevisualizarImportacion");
+const vistaPreviaImportacion = $("vistaPreviaImportacion");
+const botonConfirmarImportacion = $("btnConfirmarImportacion");
+const estadoImportacion = $("estadoImportacion");
 
 let usuarioLogueado = null;
 let productos = [];
 let categoriaSeleccionada = "Todas";
+let filasImportacion = [];
 
 // ============================================
 // FUNCIONES GENERALES
 // ============================================
 
-function mostrarMensaje(elemento, mensaje) {
-  if (elemento) {
-    elemento.textContent = mensaje;
-  }
+function mensaje(elemento, texto) {
+  if (elemento) elemento.textContent = texto;
 }
 
 function escaparHTML(valor) {
-  return String(valor ?? "").replace(/[&<>"']/g, caracter => {
-    const caracteres = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    };
-
-    return caracteres[caracter];
-  });
+  return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[caracter]);
 }
 
 function formatearPrecio(precio) {
@@ -74,166 +81,242 @@ function normalizarWhatsApp(numero) {
   return String(numero || "").replace(/\D/g, "");
 }
 
+function normalizarTexto(valor) {
+  return String(valor ?? "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\s_-]+/g, "");
+}
+
+function obtenerValor(fila, nombres) {
+  const claves = Object.keys(fila);
+  for (const nombre of nombres) {
+    const buscada = normalizarTexto(nombre);
+    const clave = claves.find(k => normalizarTexto(k) === buscada);
+    if (clave !== undefined && fila[clave] !== undefined) {
+      return fila[clave];
+    }
+  }
+  return "";
+}
+
 // ============================================
-// CUENTAS DE USUARIO
+// CUENTAS
 // ============================================
 
 function mostrarCuenta(usuario) {
   usuarioLogueado = usuario || null;
 
   if (usuarioLogueado) {
-    cuentaDesconectada.hidden = true;
-    cuentaConectada.hidden = false;
-
-    usuarioActual.textContent =
-      "Sesión iniciada: " + (usuarioLogueado.email || "");
-
+    if (cuentaDesconectada) cuentaDesconectada.hidden = true;
+    if (cuentaConectada) cuentaConectada.hidden = false;
+    if (usuarioActual) {
+      usuarioActual.textContent =
+        "Sesión iniciada: " + (usuarioLogueado.email || "");
+    }
   } else {
-    cuentaDesconectada.hidden = false;
-    cuentaConectada.hidden = true;
-    usuarioActual.textContent = "";
+    if (cuentaDesconectada) cuentaDesconectada.hidden = false;
+    if (cuentaConectada) cuentaConectada.hidden = true;
+    if (usuarioActual) usuarioActual.textContent = "";
   }
 }
 
-// CREAR CUENTA
+if (botonRegistrar) {
+  botonRegistrar.addEventListener("click", async () => {
+    const email = $("emailCuenta")?.value.trim();
+    const password = $("passwordCuenta")?.value || "";
 
-botonRegistrar.addEventListener("click", async () => {
-  const email = document.getElementById("emailCuenta").value.trim();
-  const password = document.getElementById("passwordCuenta").value;
+    if (botonOlvideClave) botonOlvideClave.hidden = true;
 
-  botonOlvideClave.hidden = true;
+    if (!email || !password) {
+      mensaje(mensajeCuenta, "Ingresá tu correo y contraseña.");
+      return;
+    }
 
-  if (!email || !password) {
-    mostrarMensaje(mensajeCuenta, "Ingresá tu correo y contraseña.");
-    return;
-  }
+    if (password.length < 6) {
+      mensaje(mensajeCuenta, "La contraseña debe tener al menos 6 caracteres.");
+      return;
+    }
 
-  if (password.length < 6) {
-    mostrarMensaje(
-      mensajeCuenta,
-      "La contraseña debe tener al menos 6 caracteres."
-    );
-    return;
-  }
+    mensaje(mensajeCuenta, "Creando tu cuenta...");
 
-  mostrarMensaje(mensajeCuenta, "Creando tu cuenta...");
+    const { data, error } = await clienteCompraZo.auth.signUp({
+      email,
+      password
+    });
 
-  const { data, error } = await clienteCompraZo.auth.signUp({
-    email,
-    password
+    if (error) {
+      mensaje(mensajeCuenta, "Error: " + error.message);
+      return;
+    }
+
+    if (data.session) {
+      mostrarCuenta(data.user);
+      mensaje(mensajeCuenta, "¡Tu cuenta fue creada correctamente!");
+    } else {
+      mensaje(
+        mensajeCuenta,
+        "¡Cuenta creada! Revisá tu correo para confirmar el registro."
+      );
+    }
   });
+}
 
-  if (error) {
-    mostrarMensaje(mensajeCuenta, "Error: " + error.message);
-    return;
-  }
+if (botonIngresar) {
+  botonIngresar.addEventListener("click", async () => {
+    const email = $("emailCuenta")?.value.trim();
+    const password = $("passwordCuenta")?.value || "";
 
-  if (data.session) {
+    if (botonOlvideClave) botonOlvideClave.hidden = true;
+
+    if (!email || !password) {
+      mensaje(mensajeCuenta, "Ingresá tu correo y contraseña.");
+      return;
+    }
+
+    mensaje(mensajeCuenta, "Iniciando sesión...");
+
+    const { data, error } =
+      await clienteCompraZo.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) {
+      mensaje(
+        mensajeCuenta,
+        "No se pudo iniciar sesión. Revisá tu correo y contraseña."
+      );
+      if (botonOlvideClave) botonOlvideClave.hidden = false;
+      return;
+    }
+
     mostrarCuenta(data.user);
-    mostrarMensaje(mensajeCuenta, "¡Tu cuenta fue creada correctamente!");
-  } else {
-    mostrarMensaje(
-      mensajeCuenta,
-      "¡Cuenta creada! Revisá tu correo para confirmar el registro."
-    );
-  }
-});
-
-// INICIAR SESIÓN
-
-botonIngresar.addEventListener("click", async () => {
-  const email = document.getElementById("emailCuenta").value.trim();
-  const password = document.getElementById("passwordCuenta").value;
-
-  botonOlvideClave.hidden = true;
-
-  if (!email || !password) {
-    mostrarMensaje(mensajeCuenta, "Ingresá tu correo y contraseña.");
-    return;
-  }
-
-  mostrarMensaje(mensajeCuenta, "Iniciando sesión...");
-
-  const { data, error } = await clienteCompraZo.auth.signInWithPassword({
-    email,
-    password
+    mensaje(mensajeCuenta, "¡Bienvenido a CompraZo!");
   });
+}
 
-  if (error) {
-    mostrarMensaje(
+if (botonSalir) {
+  botonSalir.addEventListener("click", async () => {
+    mensaje(mensajeCuenta, "Cerrando sesión...");
+
+    const { error } = await clienteCompraZo.auth.signOut();
+
+    if (error) {
+      mensaje(mensajeCuenta, "Error: " + error.message);
+      return;
+    }
+
+    mostrarCuenta(null);
+    mensaje(mensajeCuenta, "Sesión cerrada correctamente.");
+  });
+}
+
+if (botonOlvideClave) {
+  botonOlvideClave.addEventListener("click", async () => {
+    const email = $("emailCuenta")?.value.trim();
+
+    if (!email) {
+      mensaje(mensajeCuenta, "Primero escribí tu correo electrónico.");
+      return;
+    }
+
+    mensaje(mensajeCuenta, "Enviando correo de recuperación...");
+
+    const { error } =
+      await clienteCompraZo.auth.resetPasswordForEmail(email, {
+        redirectTo:
+          window.location.origin +
+          window.location.pathname +
+          "?recuperar=1"
+      });
+
+    if (error) {
+      mensaje(mensajeCuenta, "Error: " + error.message);
+      return;
+    }
+
+    mensaje(
       mensajeCuenta,
-      "No se pudo iniciar sesión. Revisá tu correo y contraseña."
+      "¡Listo! Revisá tu correo para recuperar tu contraseña."
     );
+  });
+}
 
-    botonOlvideClave.hidden = false;
-    return;
-  }
-
-  mostrarCuenta(data.user);
-  mostrarMensaje(mensajeCuenta, "¡Bienvenido a CompraZo!");
-});
-
-// CERRAR SESIÓN
-
-botonSalir.addEventListener("click", async () => {
-  mostrarMensaje(mensajeCuenta, "Cerrando sesión...");
-
-  const { error } = await clienteCompraZo.auth.signOut();
-
-  if (error) {
-    mostrarMensaje(mensajeCuenta, "Error al cerrar sesión: " + error.message);
-    return;
-  }
-
-  mostrarCuenta(null);
-  mostrarMensaje(mensajeCuenta, "Sesión cerrada correctamente.");
-});
-
+// ============================================
 // RECUPERAR CONTRASEÑA
+// ============================================
 
-botonOlvideClave.addEventListener("click", async () => {
-  const email = document.getElementById("emailCuenta").value.trim();
+function mostrarRecuperacion() {
+  if (!seccionRecuperar) return;
+  seccionRecuperar.hidden = false;
+  seccionRecuperar.scrollIntoView({ behavior: "smooth" });
+}
 
-  if (!email) {
-    mostrarMensaje(
-      mensajeCuenta,
-      "Primero escribí tu correo electrónico."
-    );
-    return;
-  }
+if (window.location.search.includes("recuperar=1")) {
+  mostrarRecuperacion();
+}
 
-  mostrarMensaje(mensajeCuenta, "Enviando correo de recuperación...");
+if (formularioNuevaClave) {
+  formularioNuevaClave.addEventListener("submit", async evento => {
+    evento.preventDefault();
 
-  const { error } = await clienteCompraZo.auth.resetPasswordForEmail(email, {
-    redirectTo:
-      window.location.origin +
-      window.location.pathname +
-      "?recuperar=1"
+    const nueva = $("nuevaClave")?.value || "";
+    const confirmar = $("confirmarClave")?.value || "";
+    const texto = $("mensajeNuevaClave");
+
+    if (nueva.length < 6) {
+      mensaje(texto, "La contraseña debe tener al menos 6 caracteres.");
+      return;
+    }
+
+    if (nueva !== confirmar) {
+      mensaje(texto, "Las contraseñas no coinciden.");
+      return;
+    }
+
+    mensaje(texto, "Guardando nueva contraseña...");
+
+    const { error } = await clienteCompraZo.auth.updateUser({
+      password: nueva
+    });
+
+    if (error) {
+      mensaje(texto, "No se pudo cambiar: " + error.message);
+      return;
+    }
+
+    mensaje(texto, "¡Contraseña actualizada correctamente!");
+
+    formularioNuevaClave.reset();
+    if (seccionRecuperar) seccionRecuperar.hidden = true;
+
+    await clienteCompraZo.auth.signOut();
+    window.history.replaceState({}, document.title, window.location.pathname);
+    mostrarCuenta(null);
   });
+}
 
-  if (error) {
-    mostrarMensaje(mensajeCuenta, "Error: " + error.message);
-    return;
-  }
-
-  mostrarMensaje(
-    mensajeCuenta,
-    "¡Listo! Revisá tu correo para recuperar tu contraseña."
-  );
-});
-
-// DETECTAR SESIÓN ACTIVA
+// ============================================
+// SESIÓN
+// ============================================
 
 clienteCompraZo.auth.onAuthStateChange((evento, session) => {
   mostrarCuenta(session?.user || null);
+
+  if (evento === "PASSWORD_RECOVERY") {
+    mostrarRecuperacion();
+  }
 });
 
 // ============================================
-// CARGAR PRODUCTOS DESDE SUPABASE
+// CARGAR PRODUCTOS
 // ============================================
 
 async function cargarProductos() {
-  mostrarMensaje(mensajeVacio, "Cargando productos...");
+  mensaje(mensajeVacio, "Cargando productos...");
 
   const { data, error } = await clienteCompraZo
     .from("listings")
@@ -241,8 +324,8 @@ async function cargarProductos() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Error al cargar productos:", error.message);
-    mostrarMensaje(mensajeVacio, "No se pudieron cargar los productos.");
+    console.error("Error al cargar productos:", error);
+    mensaje(mensajeVacio, "No se pudieron cargar los productos.");
     return;
   }
 
@@ -258,9 +341,9 @@ function mostrarProductos() {
   if (!listaProductos) return;
 
   const textoBusqueda =
-    document.getElementById("buscar")?.value.trim().toLowerCase() || "";
+    $("buscar")?.value.trim().toLowerCase() || "";
 
-  let filtrados = productos.filter(producto => {
+  const filtrados = productos.filter(producto => {
     const coincideCategoria =
       categoriaSeleccionada === "Todas" ||
       producto.category === categoriaSeleccionada;
@@ -273,26 +356,25 @@ function mostrarProductos() {
       producto.locality
     ].join(" ").toLowerCase();
 
-    const coincideBusqueda = textoProducto.includes(textoBusqueda);
-
-    return coincideCategoria && coincideBusqueda;
+    return coincideCategoria &&
+      textoProducto.includes(textoBusqueda);
   });
 
   listaProductos.innerHTML = "";
 
   if (filtrados.length === 0) {
-    mostrarMensaje(mensajeVacio, "Todavía no hay productos para mostrar.");
+    mensaje(mensajeVacio, "Todavía no hay productos para mostrar.");
     return;
   }
 
-  mostrarMensaje(mensajeVacio, "");
+  mensaje(mensajeVacio, "");
 
   filtrados.forEach(producto => {
     const tarjeta = document.createElement("article");
     tarjeta.className = "producto-card";
 
     const imagen =
-      Array.isArray(producto.images) && producto.images.length > 0
+      Array.isArray(producto.images) && producto.images.length
         ? producto.images[0]
         : "";
 
@@ -309,30 +391,16 @@ function mostrarProductos() {
       : "";
 
     tarjeta.innerHTML = `
-      <div class="producto-imagen">
-        ${imagenHTML}
-      </div>
-
+      <div class="producto-imagen">${imagenHTML}</div>
       <div class="producto-info">
         <span class="producto-categoria">
           ${escaparHTML(producto.category)}
         </span>
-
         <h3>${escaparHTML(producto.title)}</h3>
-
-        <p class="producto-precio">
-          ${formatearPrecio(producto.price)}
-        </p>
-
+        <p class="producto-precio">${formatearPrecio(producto.price)}</p>
         <p>${escaparHTML(producto.condition)}</p>
-
-        <p>
-          ${escaparHTML(producto.locality)},
-          ${escaparHTML(producto.province)}
-        </p>
-
+        <p>${escaparHTML(producto.locality)}, ${escaparHTML(producto.province)}</p>
         <p>${escaparHTML(producto.description)}</p>
-
         ${
           enlaceWhatsApp
             ? `<a class="primary-button" href="${enlaceWhatsApp}" target="_blank" rel="noopener noreferrer">Contactar por WhatsApp</a>`
@@ -346,10 +414,10 @@ function mostrarProductos() {
 }
 
 // ============================================
-// BÚSQUEDA DE PRODUCTOS
+// BÚSQUEDA Y CATEGORÍAS
 // ============================================
 
-const formularioBuscar = document.getElementById("formBuscar");
+const formularioBuscar = $("formBuscar");
 
 if (formularioBuscar) {
   formularioBuscar.addEventListener("submit", evento => {
@@ -358,24 +426,18 @@ if (formularioBuscar) {
   });
 }
 
-const botonVerTodos = document.getElementById("verTodos");
+const botonVerTodos = $("verTodos");
 
 if (botonVerTodos) {
   botonVerTodos.addEventListener("click", () => {
     categoriaSeleccionada = "Todas";
-
-    const buscar = document.getElementById("buscar");
-    if (buscar) buscar.value = "";
-
+    if ($("buscar")) $("buscar").value = "";
     mostrarProductos();
   });
 }
 
-// FILTRO POR CATEGORÍA
-
 document.addEventListener("click", evento => {
   const boton = evento.target.closest("[data-categoria]");
-
   if (!boton) return;
 
   categoriaSeleccionada = boton.dataset.categoria;
@@ -383,21 +445,17 @@ document.addEventListener("click", evento => {
 });
 
 // ============================================
-// FOTOGRAFÍAS: VISTA PREVIA
+// VISTA PREVIA DE FOTOS DE PUBLICACIÓN
 // ============================================
 
 if (entradaFotos) {
   entradaFotos.addEventListener("change", () => {
-    vistaFotos.innerHTML = "";
+    if (vistaFotos) vistaFotos.innerHTML = "";
 
     const archivos = Array.from(entradaFotos.files || []);
 
     if (archivos.length > 5) {
-      mostrarMensaje(
-        estadoFormulario,
-        "Podés seleccionar un máximo de 5 fotografías."
-      );
-
+      mensaje(estadoFormulario, "Podés seleccionar un máximo de 5 fotografías.");
       entradaFotos.value = "";
       return;
     }
@@ -412,13 +470,13 @@ if (entradaFotos) {
       imagen.style.margin = "5px";
       imagen.style.borderRadius = "8px";
 
-      vistaFotos.appendChild(imagen);
+      if (vistaFotos) vistaFotos.appendChild(imagen);
     });
   });
 }
 
 // ============================================
-// COMPRIMIR FOTOGRAFÍAS
+// COMPRIMIR IMÁGENES
 // ============================================
 
 function comprimirImagen(archivo) {
@@ -467,28 +525,28 @@ function comprimirImagen(archivo) {
 }
 
 // ============================================
-// SUBIR FOTOGRAFÍAS A SUPABASE STORAGE
+// SUBIR FOTOS A SUPABASE
 // ============================================
 
 async function subirFotografias(archivos) {
+  if (!usuarioLogueado) {
+    throw new Error("Tenés que iniciar sesión para subir fotografías.");
+  }
+
   const enlaces = [];
 
   for (let i = 0; i < archivos.length; i++) {
-    const archivo = archivos[i];
+    const comprimida = await comprimirImagen(archivos[i]);
 
-    const imagenComprimida = await comprimirImagen(archivo);
-
-    const nombreArchivo =
-      usuarioLogueado.id +
-      "/" +
-      Date.now() +
-      "-" +
-      i +
-      ".jpg";
+    const nombre =
+      usuarioLogueado.id + "/" +
+      Date.now() + "-" +
+      Math.random().toString(36).slice(2) +
+      "-" + i + ".jpg";
 
     const { error } = await clienteCompraZo.storage
       .from("product-images")
-      .upload(nombreArchivo, imagenComprimida, {
+      .upload(nombre, comprimida, {
         contentType: "image/jpeg",
         upsert: false
       });
@@ -499,7 +557,7 @@ async function subirFotografias(archivos) {
 
     const { data } = clienteCompraZo.storage
       .from("product-images")
-      .getPublicUrl(nombreArchivo);
+      .getPublicUrl(nombre);
 
     enlaces.push(data.publicUrl);
   }
@@ -508,7 +566,7 @@ async function subirFotografias(archivos) {
 }
 
 // ============================================
-// PUBLICAR PRODUCTO
+// PUBLICAR UN PRODUCTO
 // ============================================
 
 if (formularioPublicar) {
@@ -516,65 +574,46 @@ if (formularioPublicar) {
     evento.preventDefault();
 
     if (!usuarioLogueado) {
-      mostrarMensaje(
-        estadoFormulario,
-        "Primero tenés que iniciar sesión para publicar."
-      );
+      mensaje(estadoFormulario, "Primero tenés que iniciar sesión para publicar.");
       return;
     }
 
-    const titulo = document.getElementById("nombre").value.trim();
-    const categoria = document.getElementById("categoria").value;
-    const condicion = document.getElementById("estado").value;
-    const precio = Number(document.getElementById("precio").value);
-    const provincia = document.getElementById("provincia").value.trim();
-    const localidad = document.getElementById("localidad").value.trim();
-    const descripcion = document.getElementById("descripcion").value.trim();
-    const whatsapp = normalizarWhatsApp(
-      document.getElementById("whatsapp").value
-    );
+    const titulo = $("nombre")?.value.trim();
+    const categoria = $("categoria")?.value;
+    const condicion = $("estado")?.value;
+    const precio = Number($("precio")?.value);
+    const provincia = $("provincia")?.value.trim();
+    const localidad = $("localidad")?.value.trim();
+    const descripcion = $("descripcion")?.value.trim();
+    const whatsapp = normalizarWhatsApp($("whatsapp")?.value);
 
-    const archivos = Array.from(entradaFotos.files || []);
+    const archivos = Array.from(entradaFotos?.files || []);
 
     if (!titulo || !categoria || !condicion || !precio ||
         !provincia || !localidad || !descripcion || !whatsapp) {
-      mostrarMensaje(
-        estadoFormulario,
-        "Completá todos los campos antes de publicar."
-      );
+      mensaje(estadoFormulario, "Completá todos los campos antes de publicar.");
       return;
     }
 
-    if (precio <= 0) {
-      mostrarMensaje(estadoFormulario, "Ingresá un precio válido.");
+    if (precio <= 0 || !Number.isFinite(precio)) {
+      mensaje(estadoFormulario, "Ingresá un precio válido.");
       return;
     }
 
     if (archivos.length > 5) {
-      mostrarMensaje(
-        estadoFormulario,
-        "Podés publicar hasta 5 fotografías."
-      );
+      mensaje(estadoFormulario, "Podés publicar hasta 5 fotografías.");
       return;
     }
 
-    mostrarMensaje(estadoFormulario, "Preparando tu publicación...");
-
-    const botonPublicar = formularioPublicar.querySelector(
-      'button[type="submit"]'
-    );
-
-    if (botonPublicar) botonPublicar.disabled = true;
+    const boton = formularioPublicar.querySelector('button[type="submit"]');
+    if (boton) boton.disabled = true;
 
     try {
-      let enlacesFotos = [];
+      mensaje(estadoFormulario, "Preparando publicación...");
 
-      if (archivos.length > 0) {
-        mostrarMensaje(estadoFormulario, "Subiendo fotografías...");
-        enlacesFotos = await subirFotografias(archivos);
-      }
-
-      mostrarMensaje(estadoFormulario, "Publicando producto...");
+      const enlacesFotos = archivos.length
+        ? await subirFotografias(archivos)
+        : [];
 
       const nuevoProducto = {
         user_id: usuarioLogueado.id,
@@ -585,7 +624,7 @@ if (formularioPublicar) {
         price: precio,
         province: provincia,
         locality: localidad,
-        whatsapp: whatsapp,
+        whatsapp,
         images: enlacesFotos,
         status: "published"
       };
@@ -594,32 +633,421 @@ if (formularioPublicar) {
         .from("listings")
         .insert([nuevoProducto]);
 
-      if (error) {
-        throw new Error(error.message);
-      }
+      if (error) throw error;
 
       formularioPublicar.reset();
-
       if (vistaFotos) vistaFotos.innerHTML = "";
 
-      mostrarMensaje(
-        estadoFormulario,
-        "¡Tu producto se publicó correctamente!"
-      );
-
+      mensaje(estadoFormulario, "¡Tu producto se publicó correctamente!");
       await cargarProductos();
 
     } catch (error) {
       console.error("Error al publicar:", error);
-      mostrarMensaje(
-        estadoFormulario,
-        "No se pudo publicar: " + error.message
-      );
-
+      mensaje(estadoFormulario, "No se pudo publicar: " + error.message);
     } finally {
-      if (botonPublicar) botonPublicar.disabled = false;
+      if (boton) boton.disabled = false;
     }
   });
+}
+
+// ============================================
+// IMPORTACIÓN EXCEL / CSV
+// ============================================
+
+function descargarPlantilla() {
+  if (!window.XLSX) {
+    mensaje(estadoImportacion, "No se cargó Excel. Revisá el script XLSX del HTML.");
+    return;
+  }
+
+  const encabezados = [[
+    "Producto",
+    "Categoría",
+    "Estado",
+    "Precio",
+    "Provincia",
+    "Localidad",
+    "Descripción",
+    "WhatsApp",
+    "Foto1",
+    "Foto2",
+    "Foto3",
+    "Foto4",
+    "Foto5"
+  ]];
+
+  const ejemplo = [[
+    "Notebook usada",
+    "Electrónica",
+    "Usado",
+    250000,
+    "Santa Fe",
+    "Esperanza",
+    "Notebook en buen estado",
+    "5493400123456",
+    "notebook1.jpg",
+    "notebook2.jpg",
+    "",
+    "",
+    ""
+  ]];
+
+  const hoja = XLSX.utils.aoa_to_sheet([...encabezados, ...ejemplo]);
+  hoja["!cols"] = encabezados[0].map(() => ({ wch: 20 }));
+
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, "Productos");
+
+  XLSX.writeFile(libro, "Plantilla_CompraZo.xlsx");
+
+  mensaje(
+    estadoImportacion,
+    "Plantilla descargada. Reemplazá el ejemplo con tus productos."
+  );
+}
+
+if (botonPlantilla) {
+  botonPlantilla.addEventListener("click", descargarPlantilla);
+}
+
+function obtenerArchivosImagen() {
+  return Array.from(archivosImportacion?.files || []);
+}
+
+function buscarImagenPorNombre(nombre, archivos) {
+  const buscado = String(nombre || "").trim().toLowerCase();
+  if (!buscado) return null;
+
+  return archivos.find(archivo =>
+    archivo.name.trim().toLowerCase() === buscado
+  ) || null;
+}
+
+function prepararFilaImportacion(fila, numero, archivos) {
+  const titulo = String(obtenerValor(fila, [
+    "Producto", "Título", "Titulo", "Nombre"
+  ])).trim();
+
+  const categoria = String(obtenerValor(fila, [
+    "Categoría", "Categoria"
+  ])).trim();
+
+  const condicion = String(obtenerValor(fila, [
+    "Estado", "Condición", "Condicion"
+  ])).trim();
+
+  const precioTexto = String(obtenerValor(fila, [
+    "Precio", "Valor"
+  ])).trim();
+
+  const precio = Number(
+    precioTexto.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, "")
+  );
+
+  const provincia = String(obtenerValor(fila, ["Provincia"])).trim();
+  const localidad = String(obtenerValor(fila, ["Localidad", "Ciudad"])).trim();
+  const descripcion = String(obtenerValor(fila, [
+    "Descripción", "Descripcion", "Detalle"
+  ])).trim();
+
+  const whatsapp = normalizarWhatsApp(
+    obtenerValor(fila, ["WhatsApp", "Whatsapp", "Teléfono", "Telefono"])
+  );
+
+  const errores = [];
+
+  if (!titulo) errores.push("Falta el nombre del producto");
+  if (!categoria) errores.push("Falta la categoría");
+  if (!condicion) errores.push("Falta el estado");
+  if (!Number.isFinite(precio) || precio <= 0) errores.push("Precio inválido");
+  if (!provincia) errores.push("Falta la provincia");
+  if (!localidad) errores.push("Falta la localidad");
+  if (!descripcion) errores.push("Falta la descripción");
+  if (!whatsapp) errores.push("Falta el WhatsApp");
+
+  const imagenes = [];
+
+  for (let i = 1; i <= 5; i++) {
+    const referencia = String(obtenerValor(fila, [
+      "Foto" + i,
+      "Imagen" + i,
+      "Foto " + i,
+      "Imagen " + i
+    ])).trim();
+
+    if (!referencia) continue;
+
+    if (/^https?:\/\//i.test(referencia)) {
+      imagenes.push({ tipo: "url", valor: referencia });
+      continue;
+    }
+
+    const archivo = buscarImagenPorNombre(referencia, archivos);
+
+    if (archivo) {
+      imagenes.push({ tipo: "archivo", valor: archivo });
+    } else {
+      errores.push("No se encontró la foto: " + referencia);
+    }
+  }
+
+  return {
+    numero,
+    producto: {
+      title: titulo,
+      category: categoria,
+      condition: condicion,
+      price: precio,
+      province: provincia,
+      locality: localidad,
+      description: descripcion,
+      whatsapp,
+      imagenes
+    },
+    errores
+  };
+}
+
+async function leerPlanilla() {
+  if (!window.XLSX) {
+    throw new Error("No se cargó la biblioteca Excel. Revisá el HTML.");
+  }
+
+  const archivo = archivoPlanilla?.files?.[0];
+
+  if (!archivo) {
+    throw new Error("Primero seleccioná un archivo Excel o CSV.");
+  }
+
+  const datos = await archivo.arrayBuffer();
+  const libro = XLSX.read(datos, { type: "array" });
+  const primeraHoja = libro.Sheets[libro.SheetNames[0]];
+
+  const filas = XLSX.utils.sheet_to_json(primeraHoja, {
+    defval: "",
+    raw: false
+  });
+
+  if (!filas.length) {
+    throw new Error("La planilla no tiene productos para importar.");
+  }
+
+  const archivos = obtenerArchivosImagen();
+
+  filasImportacion = filas
+    .map((fila, indice) =>
+      prepararFilaImportacion(fila, indice + 2, archivos)
+    )
+    .filter(item => {
+      const producto = item.producto;
+      return producto.title || producto.category || producto.price ||
+        producto.description;
+    });
+
+  if (!filasImportacion.length) {
+    throw new Error("No encontré filas con productos en la planilla.");
+  }
+
+  mostrarVistaPreviaImportacion();
+}
+
+function mostrarVistaPreviaImportacion() {
+  if (!vistaPreviaImportacion) return;
+
+  const validos = filasImportacion.filter(f => f.errores.length === 0);
+  const invalidos = filasImportacion.filter(f => f.errores.length > 0);
+
+  vistaPreviaImportacion.innerHTML = `
+    <div class="importacion-resumen">
+      <strong>${filasImportacion.length}</strong> productos encontrados.
+      <strong>${validos.length}</strong> listos para importar.
+      <strong>${invalidos.length}</strong> con errores.
+    </div>
+    <div class="importacion-tabla-contenedor">
+      <table class="importacion-tabla">
+        <thead>
+          <tr>
+            <th>Fila</th>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Fotografías</th>
+            <th>Resultado</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filasImportacion.map(item => `
+            <tr>
+              <td>${item.numero}</td>
+              <td>${escaparHTML(item.producto.title || "Sin nombre")}</td>
+              <td>${formatearPrecio(item.producto.price)}</td>
+              <td>${item.producto.imagenes.length}</td>
+              <td>
+                ${
+                  item.errores.length
+                    ? `<span class="importacion-error">${escaparHTML(item.errores.join("; "))}</span>`
+                    : `<span class="importacion-ok">Lista</span>`
+                }
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  if (botonConfirmarImportacion) {
+    botonConfirmarImportacion.disabled = validos.length === 0;
+  }
+
+  mensaje(
+    estadoImportacion,
+    invalidos.length
+      ? "Podés importar los productos válidos. Corregí los demás en la planilla."
+      : "¡Todo listo! Revisá la vista previa y confirmá la importación."
+  );
+}
+
+if (botonPrevisualizar) {
+  botonPrevisualizar.addEventListener("click", async () => {
+    try {
+      botonPrevisualizar.disabled = true;
+      mensaje(estadoImportacion, "Leyendo planilla...");
+      await leerPlanilla();
+    } catch (error) {
+      console.error(error);
+      mensaje(estadoImportacion, error.message);
+      if (botonConfirmarImportacion) {
+        botonConfirmarImportacion.disabled = true;
+      }
+    } finally {
+      botonPrevisualizar.disabled = false;
+    }
+  });
+}
+
+// ============================================
+// IMPORTAR PRODUCTOS A SUPABASE
+// ============================================
+
+async function subirImagenImportada(imagen, indice) {
+  if (imagen.tipo === "url") {
+    return imagen.valor;
+  }
+
+  const comprimida = await comprimirImagen(imagen.valor);
+
+  const nombre =
+    usuarioLogueado.id + "/" +
+    Date.now() + "-" +
+    Math.random().toString(36).slice(2) +
+    "-import-" + indice + ".jpg";
+
+  const { error } = await clienteCompraZo.storage
+    .from("product-images")
+    .upload(nombre, comprimida, {
+      contentType: "image/jpeg",
+      upsert: false
+    });
+
+  if (error) {
+    throw new Error("No se pudo subir " + imagen.valor.name + ": " + error.message);
+  }
+
+  const { data } = clienteCompraZo.storage
+    .from("product-images")
+    .getPublicUrl(nombre);
+
+  return data.publicUrl;
+}
+
+async function importarProductos() {
+  if (!usuarioLogueado) {
+    mensaje(estadoImportacion, "Tenés que iniciar sesión para importar productos.");
+    return;
+  }
+
+  const validos = filasImportacion.filter(f => f.errores.length === 0);
+
+  if (!validos.length) {
+    mensaje(estadoImportacion, "No hay productos válidos para importar.");
+    return;
+  }
+
+  if (!confirm(
+    `Vas a publicar ${validos.length} productos en CompraZo. ¿Querés continuar?`
+  )) {
+    return;
+  }
+
+  if (botonConfirmarImportacion) {
+    botonConfirmarImportacion.disabled = true;
+  }
+
+  let publicados = 0;
+  const fallidos = [];
+
+  for (let indice = 0; indice < validos.length; indice++) {
+    const item = validos[indice];
+
+    try {
+      mensaje(
+        estadoImportacion,
+        `Importando producto ${indice + 1} de ${validos.length}: ${item.producto.title}`
+      );
+
+      const enlaces = [];
+
+      for (let i = 0; i < item.producto.imagenes.length; i++) {
+        enlaces.push(
+          await subirImagenImportada(item.producto.imagenes[i], i)
+        );
+      }
+
+      const nuevoProducto = {
+        user_id: usuarioLogueado.id,
+        title: item.producto.title,
+        description: item.producto.description,
+        category: item.producto.category,
+        condition: item.producto.condition,
+        price: item.producto.price,
+        province: item.producto.province,
+        locality: item.producto.locality,
+        whatsapp: item.producto.whatsapp,
+        images: enlaces,
+        status: "published"
+      };
+
+      const { error } = await clienteCompraZo
+        .from("listings")
+        .insert([nuevoProducto]);
+
+      if (error) throw error;
+
+      publicados++;
+
+    } catch (error) {
+      console.error("Error en fila " + item.numero, error);
+      fallidos.push(`Fila ${item.numero}: ${error.message}`);
+    }
+  }
+
+  await cargarProductos();
+
+  let resumen = `Importación terminada. Publicados: ${publicados}.`;
+
+  if (fallidos.length) {
+    resumen += ` Errores: ${fallidos.length}. ` + fallidos.join(" | ");
+  }
+
+  mensaje(estadoImportacion, resumen);
+
+  if (botonConfirmarImportacion) {
+    botonConfirmarImportacion.disabled = false;
+  }
+}
+
+if (botonConfirmarImportacion) {
+  botonConfirmarImportacion.addEventListener("click", importarProductos);
 }
 
 // ============================================
@@ -630,16 +1058,12 @@ async function iniciarCompraZo() {
   try {
     const { data, error } = await clienteCompraZo.auth.getSession();
 
-    if (error) {
-      console.error("Error al verificar sesión:", error.message);
-    }
+    if (error) console.error("Error de sesión:", error.message);
 
     mostrarCuenta(data?.session?.user || null);
-
     await cargarProductos();
 
     console.log("CompraZo iniciado correctamente.");
-
   } catch (error) {
     console.error("Error al iniciar CompraZo:", error);
   }
@@ -648,62 +1072,3 @@ async function iniciarCompraZo() {
 iniciarCompraZo();
 
 console.log("CompraZo: aplicación cargada.");
-
-
-// ============================================
-// CAMBIAR CONTRASEÑA DESDE EL CORREO
-// ============================================
-
-const seccionRecuperar = document.getElementById("recuperarCuenta");
-const formularioNuevaClave = document.getElementById("formNuevaClave");
-
-if (window.location.search.includes("recuperar=1")) {
-  seccionRecuperar.hidden = false;
-  seccionRecuperar.scrollIntoView({ behavior: "smooth" });
-}
-
-clienteCompraZo.auth.onAuthStateChange((evento, session) => {
-  if (evento === "PASSWORD_RECOVERY") {
-    seccionRecuperar.hidden = false;
-    seccionRecuperar.scrollIntoView({ behavior: "smooth" });
-  }
-});
-
-formularioNuevaClave.addEventListener("submit", async (evento) => {
-  evento.preventDefault();
-
-  const nueva = document.getElementById("nuevaClave").value;
-  const confirmar = document.getElementById("confirmarClave").value;
-  const mensaje = document.getElementById("mensajeNuevaClave");
-
-  if (nueva.length < 6) {
-    mensaje.textContent = "La contraseña debe tener al menos 6 caracteres.";
-    return;
-  }
-
-  if (nueva !== confirmar) {
-    mensaje.textContent = "Las contraseñas no coinciden.";
-    return;
-  }
-
-  mensaje.textContent = "Guardando nueva contraseña...";
-
-  const { error } = await clienteCompraZo.auth.updateUser({
-    password: nueva
-  });
-
-  if (error) {
-    mensaje.textContent = "No se pudo cambiar: " + error.message;
-    return;
-  }
-
-  mensaje.textContent = "¡Contraseña actualizada correctamente! Ya podés iniciar sesión.";
-
-  formularioNuevaClave.reset();
-  seccionRecuperar.hidden = true;
-
-  await clienteCompraZo.auth.signOut();
-
-  window.history.replaceState({}, document.title, window.location.pathname);
-  mostrarCuenta(null);
-});
