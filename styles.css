@@ -1170,3 +1170,17 @@ body {
     padding: 9px;
   }
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+#inicio {
+  scroll-margin-top: 90px;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
